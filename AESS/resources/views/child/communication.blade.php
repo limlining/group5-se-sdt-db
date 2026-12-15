@@ -9,276 +9,471 @@
     <title>My Communication Board | AESS</title>
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
             font-family: Arial, sans-serif;
-            background: #fff8f0;
-            color: #414141;
+            background: linear-gradient(to bottom, #ffe9e9 0 68%, #d9d7cb 68% 100%);
+            color: #555;
+            min-height: 100vh;
         }
 
         .container {
-            max-width: 1000px;
-            margin: auto;
-            padding: 30px 20px;
+            width: 100%;
+            min-height: 100vh;
+            padding: 12px 22px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
         }
 
-        header {
-            text-align: center;
-            margin-bottom: 30px;
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            z-index: 2;
         }
 
-        header h1 {
-            color: #e58b55;
-            font-size: 30px;
-        }
-
-        header p {
+        .menu-btn {
+            width: 58px;
+            height: 58px;
+            border: 3px solid #aaa;
+            border-radius: 50%;
+            background: #fff;
             color: #888;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 2px 3px #bbb;
         }
 
-        .favourite {
-            background: #fff0d9;
-            border-radius: 16px;
-            padding: 15px;
-            text-align: center;
-            margin-bottom: 25px;
+        .clock {
+            width: 92px;
+            height: 92px;
+            border: 6px solid #d9cbd8;
+            border-radius: 50%;
+            background: #f8edf5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-size: 16px;
         }
 
-        .categories {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 25px;
+        .decor-window {
+            position: absolute;
+            left: -18px;
+            top: 115px;
+            width: 100px;
+            height: 150px;
+            background: #dceef0;
+            border: 8px solid #c5c8b7;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .decor-window::after {
+            content: "";
+            position: absolute;
+            bottom: -24px;
+            left: -10px;
+            width: 120px;
+            height: 78px;
+            background: #c5dfae;
+            border-radius: 50% 50% 0 0;
+        }
+
+        .hero-screen {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 8px;
+        }
+
+        .apple-stage {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .apple {
+            position: relative;
+            width: min(34vw, 225px);
+            height: min(31vw, 205px);
+            min-width: 145px;
+            min-height: 135px;
+            background: #df7d80;
+            border-radius: 48% 48% 46% 46%;
+            box-shadow: 0 17px 0 #c9c9bd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .apple::before {
+            content: "";
+            position: absolute;
+            width: 9px;
+            height: 35px;
+            background: #786b50;
+            top: -29px;
+            left: 52%;
+            transform: rotate(12deg);
+            border-radius: 5px;
+        }
+
+        .apple::after {
+            content: "";
+            position: absolute;
+            width: 48px;
+            height: 25px;
+            background: #81906b;
+            top: -35px;
+            left: 28%;
+            border-radius: 100% 0 100% 0;
+            transform: rotate(15deg);
+        }
+
+        .apple-face {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            margin-top: 10px;
+        }
+
+        .apple-eyes { display: flex; gap: 48px; }
+
+        .apple-eye {
+            width: 17px;
+            height: 23px;
+            border-radius: 50%;
+            background: #343b3b;
+            position: relative;
+        }
+
+        .apple-eye::after {
+            content: "";
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 5px;
+            height: 7px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .apple-smile {
+            width: 48px;
+            height: 20px;
+            border-bottom: 4px solid #493d3d;
+            border-radius: 0 0 50% 50%;
+        }
+
+        .category-actions {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 12px 0 15px;
         }
 
         .category-btn {
-            padding: 20px;
-            border: 3px solid transparent;
-            border-radius: 18px;
-            background: white;
-            font-size: 21px;
+            flex: 1;
+            max-width: 330px;
+            min-height: 76px;
+            border: 4px solid #999;
+            outline: 3px solid white;
+            outline-offset: -8px;
+            border-radius: 45px;
+            background: #fff;
+            color: #777;
+            font-size: clamp(19px, 3vw, 27px);
             font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #bbb;
+        }
+
+        .category-btn:active, .item:active { transform: scale(.96); }
+
+        .communication-screen {
+            width: 100%;
+            max-width: 1100px;
+            margin: 12px auto;
+            position: relative;
+            z-index: 1;
+        }
+
+
+/* BLUE THEME - I WANT */
+.communication-screen.want-theme .comm-header h1 {
+    color: #3986d8;
+}
+
+.communication-screen.want-theme .item {
+    background: #e5f1ff;
+    border: 3px solid #8bbcf0;
+}
+
+.communication-screen.want-theme .item:hover {
+    background: #cfe5ff;
+}
+
+/* PURPLE THEME - I FEEL */
+.communication-screen.feel-theme .comm-header h1 {
+    color: #9b70d6;
+}
+
+.communication-screen.feel-theme .item {
+    background: #f1e7ff;
+    border: 3px solid #c3a2ed;
+}
+
+.communication-screen.feel-theme .item:hover {
+    background: #e5d3ff;
+}
+
+
+        .comm-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 16px;
+        }
+
+        .back-btn {
+            padding: 11px 21px;
+            border: 3px solid #aaa;
+            border-radius: 25px;
+            background: white;
+            color: #555;
+            font-size: 16px;
             cursor: pointer;
         }
 
-        .category-btn.active {
-            border-color: #e8a36e;
-            background: #fff0df;
+        .comm-header h1 { color: #d8797e; margin: 0; }
+        .comm-header p { margin: 5px 0 0; color: #888; }
+
+        .favourite {
+            background: #fff5e9;
+            border-radius: 15px;
+            padding: 10px;
+            text-align: center;
+            margin-bottom: 15px;
         }
 
         .items {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
         }
 
         .item {
-            min-height: 180px;
+            min-height: 120px;
             background: white;
-            border: 2px solid #eee5dc;
+            border: 3px solid #eee0df;
             border-radius: 20px;
-            padding: 20px 10px;
+            padding: 10px;
             cursor: pointer;
-            transition: 0.2s;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            gap: 12px;
+            gap: 8px;
+            transition: .2s;
         }
 
-        .item:hover {
-            transform: translateY(-4px);
-            border-color: #e8a36e;
-            background: #fffaf4;
-        }
+        .item:hover { border-color: #e8a36e; background: #fffaf4; }
+        .item-icon { font-size: 48px; }
+        .item-label { font-size: 16px; font-weight: bold; text-align: center; }
+        .non-verbal .item-label { display: none; }
+        .hidden { display: none !important; }
 
-        .item:active {
-            transform: scale(0.96);
-        }
-
-        .item-icon {
-            font-size: 65px;
-        }
-
-        .item-label {
-            font-size: 18px;
-            font-weight: bold;
-            text-align: center;
-        }
-
-        .non-verbal .item-label {
-            display: none;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        .status {
-            text-align: center;
-            margin-top: 25px;
-            color: #999;
-            min-height: 25px;
-        }
+        .status { text-align: center; margin-top: 14px; color: #888; min-height: 22px; }
 
         .calm-area {
             display: none;
             text-align: center;
-            margin-top: 30px;
-            padding: 25px;
+            margin-top: 12px;
+            padding: 12px;
             background: #eaf5ed;
             border-radius: 20px;
         }
 
-        .calm-area.show {
-            display: block;
-        }
+        .calm-area.show { display: block; }
 
         .breathing-circle {
-            width: 100px;
-            height: 100px;
-            margin: 20px auto;
+            width: 75px;
+            height: 75px;
+            margin: 12px auto;
             border-radius: 50%;
             background: #8dc9a2;
         }
 
-        .breathing-circle.active {
-            animation: breathe 4s ease-in-out infinite alternate;
-        }
+        .breathing-circle.active { animation: breathe 4s ease-in-out infinite alternate; }
 
         @keyframes breathe {
-            from {
-                transform: scale(0.7);
-                opacity: 0.65;
-            }
-
-            to {
-                transform: scale(1.3);
-                opacity: 1;
-            }
+            from { transform: scale(.7); opacity: .65; }
+            to { transform: scale(1.3); opacity: 1; }
         }
 
-        .back-btn {
-            display: block;
-            margin: 35px auto 0;
-            padding: 12px 25px;
-            border: none;
-            border-radius: 25px;
-            background: #eee5dc;
-            color: #555;
-            font-size: 15px;
-            cursor: pointer;
+        @media (max-width: 650px) {
+            .container { padding: 10px; }
+            .clock { width: 65px; height: 65px; }
+            .decor-window { width: 65px; height: 100px; top: 100px; }
+            .category-actions { gap: 10px; }
+            .category-btn { min-height: 60px; font-size: 17px; }
+            .items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
-        @media (max-width: 600px) {
-            .items {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .item {
-                min-height: 150px;
-            }
-
-            .item-icon {
-                font-size: 50px;
-            }
+        @media (orientation: landscape) and (max-height: 500px) {
+            .container { padding: 7px 16px; }
+            .menu-btn { width: 43px; height: 43px; font-size: 21px; }
+            .clock { width: 58px; height: 58px; font-size: 13px; }
+            .apple { width: 150px; height: 135px; min-width: 150px; min-height: 135px; }
+            .category-btn { min-height: 53px; }
+            .decor-window { top: 75px; height: 95px; }
+            .items { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+            .item { min-height: 90px; }
+            .item-icon { font-size: 36px; }
         }
+
     </style>
 </head>
 
 <body>
 
+
 <div class="container" id="board">
 
-    <header>
-        <h1>Hello, {{ $child->name }}! 👋</h1>
-        <p>What would you like to tell us today?</p>
-    </header>
+    <!-- HOME SCREEN -->
+    <section class="hero-screen" id="heroScreen">
 
-    <div class="favourite">
-        ⭐ My favourite: {{ ucfirst($child->favouriteItem) }}
-    </div>
-
-    <div class="categories">
-        <button class="category-btn active" data-category="I want">
-            🧸 I Want
-        </button>
-
-        <button class="category-btn" data-category="I feel">
-            💗 I Feel
-        </button>
-    </div>
-
-    <div class="items {{ $child->communicationLevel === 'non-verbal' ? 'non-verbal' : '' }}"
-         id="items">
-
-        @php
-            $icons = [
-                'play.png' => '🎮',
-                'draw.png' => '🎨',
-                'read.png' => '📖',
-                'happy.png' => '😊',
-                'sad.png' => '😢',
-                'angry.png' => '😠',
-            ];
-        @endphp
-
-        @foreach ($items as $item)
-
-            @php
-                $clip = $voiceClips->get($item->itemID);
-            @endphp
-
-            <button
-                type="button"
-                class="item {{ $item->category === 'I feel' ? 'hidden' : '' }}"
-                data-category="{{ $item->category }}"
-                data-id="{{ $item->itemID }}"
-                data-label="{{ $item->labelText }}"
-                data-audio="{{ $clip ? asset($clip->audioPath) : '' }}"
-                data-negative="{{ $item->isNegativeEmotion }}"
-                aria-label="{{ $item->labelText }}"
-            >
-
-                <span class="item-icon">
-                    {{ $icons[$item->iconName] ?? '⭐' }}
-                </span>
-
-                <span class="item-label">
-                    {{ $item->labelText }}
-                </span>
-
+        <div class="topbar">
+            <button class="menu-btn" type="button" onclick="goBack()">
+                ☰
             </button>
 
-        @endforeach
+            <div class="clock" id="clock"></div>
+        </div>
 
-    </div>
+        <div class="apple-stage">
+            <div class="apple">
+                <div class="apple-face">😊</div>
+            </div>
+        </div>
 
-    <div class="status" id="status">
-        Select an icon to communicate.
-    </div>
+        <div class="category-actions">
+            <button
+                class="category-btn want-btn"
+                type="button"
+                data-category="I want">
+                I WANT
+            </button>
 
-    <div class="calm-area" id="calmArea">
-        <h2 id="calmTitle">Take a little break 🌿</h2>
-        <p id="calmMessage">Let's relax together.</p>
+            <button
+                class="category-btn feel-btn"
+                type="button"
+                data-category="I feel">
+                I FEEL
+            </button>
+        </div>
 
-        <div class="breathing-circle" id="breathingCircle"></div>
+    </section>
 
-        <p id="countdown"></p>
-    </div>
 
-    <button class="back-btn" type="button" onclick="goBack()">
-        ← Back to Main Board
-    </button>
+    <!-- COMMUNICATION SCREEN -->
+    <section class="communication-screen hidden" id="communicationScreen">
+
+        <div class="topbar">
+            <button class="menu-btn" type="button" onclick="goHome()">
+                ←
+            </button>
+
+            <div class="clock" id="communicationClock"></div>
+        </div>
+
+        <header class="comm-header">
+            <h1 id="categoryTitle">I WANT...</h1>
+            <p id="categorySubtitle">Choose an activity</p>
+        </header>
+
+        <div class="favourite">
+            ⭐ My favourite: {{ ucfirst($child->favouriteItem) }}
+        </div>
+
+        <div class="items {{ $child->communicationLevel === 'non-verbal' ? 'non-verbal' : '' }}"
+             id="items">
+
+            @php
+                $icons = [
+                    'play.png' => '🎮',
+                    'draw.png' => '🎨',
+                    'read.png' => '📖',
+                    'happy.png' => '😊',
+                    'sad.png' => '😢',
+                    'angry.png' => '😠',
+                ];
+            @endphp
+
+            @foreach ($items as $item)
+
+                @php
+                    $clip = $voiceClips->get($item->itemID);
+                @endphp
+
+                <button
+                    type="button"
+                    class="item {{ $item->category === 'I feel' ? 'hidden' : '' }}"
+                    data-category="{{ $item->category }}"
+                    data-id="{{ $item->itemID }}"
+                    data-label="{{ $item->labelText }}"
+                    data-audio="{{ $clip ? asset($clip->audioPath) : '' }}"
+                    data-negative="{{ $item->isNegativeEmotion }}"
+                    aria-label="{{ $item->labelText }}"
+                >
+
+                    <span class="item-icon">
+                        {{ $icons[$item->iconName] ?? '⭐' }}
+                    </span>
+
+                    <span class="item-label">
+                        {{ $item->labelText }}
+                    </span>
+
+                </button>
+
+            @endforeach
+
+        </div>
+
+        <div class="status" id="status">
+            Select an icon to communicate.
+        </div>
+
+        <div class="calm-area" id="calmArea">
+            <h2 id="calmTitle">Take a little break 🌿</h2>
+            <p id="calmMessage">Let's relax together.</p>
+
+            <div class="breathing-circle" id="breathingCircle"></div>
+
+            <p id="countdown"></p>
+        </div>
+
+    </section>
 
 </div>
 
 <script>
+
     const categoryButtons = document.querySelectorAll('.category-btn');
     const items = document.querySelectorAll('.item');
 
@@ -294,26 +489,49 @@
     let activityTimer = null;
     let busy = false;
 
-    categoryButtons.forEach(button => {
-        button.addEventListener('click', function () {
-            if (busy) return;
+    const heroScreen = document.getElementById('heroScreen');
+    const communicationScreen = document.getElementById('communicationScreen');
+    const categoryTitle = document.getElementById('categoryTitle');
+    const categorySubtitle = document.getElementById('categorySubtitle');
 
-            categoryButtons.forEach(btn => btn.classList.remove('active'));
-            this.classList.add('active');
+    
+categoryButtons.forEach(button => {
+    button.addEventListener('click', function () {
+        if (busy) return;
 
-            const selectedCategory = this.dataset.category;
+        const selectedCategory = this.dataset.category;
 
-            items.forEach(item => {
-                item.classList.toggle(
-                    'hidden',
-                    item.dataset.category !== selectedCategory
-                );
-            });
+        communicationScreen.classList.remove('want-theme', 'feel-theme');
 
-            statusDisplay.textContent = 'Select an icon to communicate.';
-            calmArea.classList.remove('show');
+        if (selectedCategory === 'I want') {
+            communicationScreen.classList.add('want-theme');
+        } else {
+            communicationScreen.classList.add('feel-theme');
+        }
+
+        heroScreen.classList.add('hidden');
+        communicationScreen.classList.remove('hidden');
+
+        if (selectedCategory === 'I want') {
+            categoryTitle.textContent = 'I WANT...';
+            categorySubtitle.textContent = 'Choose an activity';
+        } else {
+            categoryTitle.textContent = 'I FEEL...';
+            categorySubtitle.textContent = 'Choose an emotion';
+        }
+
+        items.forEach(item => {
+            item.classList.toggle(
+                'hidden',
+                item.dataset.category !== selectedCategory
+            );
         });
+
+        statusDisplay.textContent = 'Select an icon to communicate.';
+        calmArea.classList.remove('show');
     });
+});
+
 
     items.forEach(item => {
         item.addEventListener('click', async function () {
@@ -439,6 +657,46 @@
 
         busy = false;
     }
+
+    
+function goHome() {
+    if (busy) return;
+
+    if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+    }
+
+    window.speechSynthesis?.cancel();
+    clearInterval(activityTimer);
+    breathingCircle.classList.remove('active');
+    calmArea.classList.remove('show');
+
+    busy = false;
+
+    communicationScreen.classList.add('hidden');
+    communicationScreen.classList.remove('want-theme', 'feel-theme');
+
+    heroScreen.classList.remove('hidden');
+}
+
+
+    
+function updateClock() {
+    const now = new Date();
+
+    const time = now.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
+    document.getElementById('clock').textContent = time;
+    document.getElementById('communicationClock').textContent = time;
+}
+
+
+    updateClock();
+    setInterval(updateClock, 1000);
 
     function goBack() {
         if (currentAudio) {
