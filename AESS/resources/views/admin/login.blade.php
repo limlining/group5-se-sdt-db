@@ -100,12 +100,6 @@
 
                     </div>
 
-                    <div class="forgot-password">
-                        <a href="#" onclick="return false;">
-                            Forgot password?
-                        </a>
-                    </div>
-
                     <button type="submit" class="login-button">
                         Sign In
                     </button>
