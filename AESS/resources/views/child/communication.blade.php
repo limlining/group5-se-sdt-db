@@ -420,12 +420,12 @@
                 <span class="pink-dot" style="width:160px;height:160px;bottom:-40px;right:-30px;"></span>
 
                 <h2 class="ready-title">GET READY...</h2>
-                <p class="ready-sub">Let's get started!</p>
+                <p class="ready-sub" id="readySubText">Wait 3 seconds, then say it out loud!</p>
 
                 <div class="countdown-circle" id="countdownNum">03</div>
 
                 <button type="button" class="read-aloud-btn" style="position:relative;z-index:2;background:#fdd6e2;color:#f486a8;" onclick="skipCountdown()">
-                    READ ALOUD
+                    I'M READY NOW
                 </button>
             </div>
         </section>
@@ -446,13 +446,17 @@
                 </div>
 
                 <div style="position:relative; z-index:3; text-align:center;">
+                    <div style="display:inline-flex; align-items:center; gap:6px; background:#fff3d6; color:#8f5b00; border:1px solid #f7dc94; border-radius:999px; padding:6px 16px; font-size:13px; font-weight:800; letter-spacing:0.4px; margin-bottom:10px;">
+                        🗣️ YOUR TURN — SAY IT OUT LOUD!
+                    </div>
                     <h2 id="reactionText" style="font-size:34px; font-weight:900; color:#7c7773; margin:0;">I FEEL HAPPY!</h2>
 
                     <div id="breathePrompt" style="display:none;">
                         <button type="button" class="breathe-btn" onclick="openBreathing()">LET'S BREATHE</button>
                     </div>
 
-                    <div style="margin-top:16px;">
+                    <div style="margin-top:16px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                        <button type="button" class="aess-btn aess-btn-white" onclick="replaySelectedVoice()">🔊 Hear Hint</button>
                         <button type="button" class="aess-btn aess-btn-white" onclick="goHomeFromBoard()">Choose Another</button>
                     </div>
                 </div>
@@ -899,7 +903,11 @@
         showScene('sceneReady');
         let count = 3;
         const numEl = document.getElementById('countdownNum');
+        const subEl = document.getElementById('readySubText');
         numEl.textContent = '03';
+        if (subEl) {
+            subEl.textContent = `Wait 3 seconds, then say "${COMM_LEVEL === 'Single Words' ? selectedItem.word : selectedItem.phrase}" out loud!`;
+        }
 
         clearInterval(countdownTimer);
         countdownTimer = setInterval(() => {
@@ -910,7 +918,7 @@
                 clearInterval(countdownTimer);
                 showReaction();
             }
-        }, 700);
+        }, 1000);
     }
 
     function skipCountdown() {
@@ -918,12 +926,18 @@
         showReaction();
     }
 
-    // Child Read / Reaction screen stays SILENT so child reads aloud on their own
+    function replaySelectedVoice() {
+        if (!selectedItem) return;
+        playInitialCardVoice(selectedItem);
+    }
+
+    // Child Read / Reaction screen stays SILENT after 3-second wait so child reads aloud on their own
     function showReaction() {
         if (!selectedItem) return;
         stopAllAudio();
         updateAvatars(selectedItem.mood);
-        document.getElementById('reactionText').textContent = selectedItem.reaction;
+        const promptText = COMM_LEVEL === 'Single Words' ? selectedItem.word.toUpperCase() + '!' : selectedItem.reaction;
+        document.getElementById('reactionText').textContent = promptText;
         document.getElementById('breathePrompt').style.display = selectedItem.negative ? 'block' : 'none';
         showScene('sceneReaction');
     }
