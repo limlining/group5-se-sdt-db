@@ -32,10 +32,21 @@
                             <td><strong>{{ $item['child_name'] }}</strong></td>
                             <td>{{ $item['age'] }}</td>
                             <td><span class="risk-badge risk-high">High</span></td>
-                            <td>{{ $item['parent_name'] }}</td>
+                            <td>
+                                @if (!empty($item['user_id']))
+                                    <a href="{{ route('admin.parents.show', ['userId' => $item['user_id']]) }}" style="color:#3a32a8; font-weight:600; text-decoration:none;">{{ $item['parent_name'] }}</a>
+                                @else
+                                    {{ $item['parent_name'] }}
+                                @endif
+                            </td>
                             <td>{{ \Carbon\Carbon::parse($item['date'])->format('d/m/Y') }}</td>
                             <td><strong>{{ $item['score'] }}/20</strong></td>
-                            <td><a href="{{ route('admin.reports.show', ['reportId' => $item['report_id']]) }}" style="color:#5b4ef5; font-weight:700; text-decoration:none;">Inspect →</a></td>
+                            <td style="white-space:nowrap;">
+                                <a href="{{ route('admin.reports.show', ['reportId' => $item['report_id']]) }}" style="color:#5b4ef5; font-weight:700; text-decoration:none; margin-right:10px;">Inspect →</a>
+                                @if (!empty($item['user_id']))
+                                    <a href="{{ route('admin.appointments', ['user_id' => $item['user_id'], 'child_id' => $item['child_id'] ?? 0, 'report_id' => $item['report_id']]) }}" style="background:#e8e6ff; color:#4337c8; padding:4px 9px; border-radius:7px; font-size:11.5px; font-weight:700; text-decoration:none;">🩺 Book Therapist</a>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr><td colspan="7" style="text-align:center; color:#888; padding:24px;">No high risk cases currently recorded.</td></tr>

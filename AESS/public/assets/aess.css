@@ -64,9 +64,22 @@ a { color: inherit; }
 .aess-mode-label { color: #8b8880; font-weight: 500; }
 
 .aess-switch-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--primary-soft);
     color: var(--primary);
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 700;
+    font-size: 13px;
+    transition: background 0.15s, color 0.15s;
+}
+
+.aess-switch-link:hover {
+    background: var(--primary);
+    color: #ffffff;
 }
 
 .aess-icon-btn {
@@ -110,13 +123,17 @@ a { color: inherit; }
 }
 
 .aess-sidebar {
-    width: 230px;
+    width: 232px;
     background: #ffffff;
     border-right: 1px solid #ecebf2;
-    padding: 26px 16px 28px;
+    padding: 24px 16px 24px;
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
+    position: sticky;
+    top: 68px;
+    height: calc(100vh - 68px);
+    overflow-y: auto;
 }
 
 .aess-sidebar-heading {
@@ -207,6 +224,8 @@ a { color: inherit; }
 .aess-main.bg-lavender { background: var(--bg-lavender); }
 .aess-main.bg-ngo { background: var(--bg-ngo); }
 .aess-main.bg-white { background: #ffffff; }
+.aess-main.bg-aqua { background: #dcf8fc; }
+.aess-main.bg-warm { background: #f5f3ef; }
 
 .aess-content-wrap { max-width: 1120px; margin: 0 auto; }
 

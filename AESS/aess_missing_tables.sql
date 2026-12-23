@@ -148,4 +148,38 @@ CREATE TABLE IF NOT EXISTS `reminders` (
   CONSTRAINT `fk_reminders_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- ----------------------------------------------------------------------------
+-- 7. NGO Therapist Appointments (Booked by NGO Admin & synced to Parent Email)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `therapist_appointments` (
+  `appointment_id` int UNSIGNED NOT NULL AUTO_INCREMENT,
+  `booking_code` varchar(40) NOT NULL,
+  `user_id` int UNSIGNED NOT NULL,
+  `child_id` int UNSIGNED DEFAULT NULL,
+  `report_id` varchar(50) DEFAULT NULL,
+  `therapist_name` varchar(150) NOT NULL,
+  `therapist_specialty` varchar(120) NOT NULL,
+  `clinic_name` varchar(200) NOT NULL,
+  `clinic_address` varchar(300) DEFAULT NULL,
+  `therapist_email` varchar(255) DEFAULT NULL,
+  `therapist_phone` varchar(50) DEFAULT NULL,
+  `appointment_date` date NOT NULL,
+  `appointment_time` time NOT NULL,
+  `appointment_mode` enum('In-Person','Online') NOT NULL DEFAULT 'In-Person',
+  `status` enum('Scheduled','Completed','Cancelled') NOT NULL DEFAULT 'Scheduled',
+  `notes` text,
+  `email_sent` tinyint(1) NOT NULL DEFAULT 0,
+  `email_sent_at` timestamp NULL DEFAULT NULL,
+  `created_by` varchar(80) NOT NULL DEFAULT 'admin',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`appointment_id`),
+  UNIQUE KEY `uq_booking_code` (`booking_code`),
+  KEY `idx_appointments_user` (`user_id`),
+  KEY `idx_appointments_child` (`child_id`),
+  KEY `idx_appointments_date` (`appointment_date`),
+  CONSTRAINT `fk_appointments_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_appointments_child` FOREIGN KEY (`child_id`) REFERENCES `children` (`child_id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 COMMIT;

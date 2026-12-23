@@ -24,6 +24,13 @@
         <div class="aess-alert aess-alert-error">{{ $errors->first() }}</div>
     @endif
 
+    @if (!empty($child))
+        <div style="background:#f3f1ff; border:1px solid #dfdcfb; border-radius:12px; padding:12px 16px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:13.5px;">
+            <span>👶 <strong>Currently Screening For:</strong> {{ $child->child_name }}</span>
+            <span style="font-size:12.5px; color:#5a5c72;">Have another child? Use the <strong>👶 child switcher</strong> in the top bar before starting.</span>
+        </div>
+    @endif
+
     <section class="mchat-banner">
         <h1>M-CHAT-R SCREENING<br>AUTISM SCREENING TOOL</h1>
         <div class="mchat-inner">

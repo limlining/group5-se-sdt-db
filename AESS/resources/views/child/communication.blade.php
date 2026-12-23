@@ -459,13 +459,21 @@
             </div>
         </section>
 
-        <!-- SCENE 6: CALM BREATHING EXERCISE -->
+        <!-- SCENE 6: CALM BREATHING EXERCISE (Matches SRS Figure 6.2.3.5: calm concentric circles + soft bubbles, 4s cycle) -->
         <section id="sceneBreathe" class="cm-scene">
-            <div class="ready-stage" style="background:#edf9f0; border-color:#c6eed1;">
-                <h2 style="font-size:32px; font-weight:900; color:#2b7a4b; margin:0 0 8px;">LET'S BREATHE TOGETHER 🌿</h2>
-                <p id="breatheGuide" style="font-size:18px; color:#3d6b50; font-weight:700; margin:0;">Breathe in slowly... and breathe out...</p>
-                <div class="breathe-circle"></div>
-                <p id="breatheTimer" style="font-size:24px; font-weight:800; color:#2b7a4b; margin:0 0 18px;">12s</p>
+            <div class="ready-stage" style="background:#f2f0ec; border-color:#dcebf5; overflow:hidden;">
+                <span class="pink-dot" style="background:#d9effc; width:140px;height:140px;top:24px;left:30px; opacity:0.85;"></span>
+                <span class="pink-dot" style="background:#cde8fa; width:74px;height:74px;top:90px;right:12%; opacity:0.8;"></span>
+                <span class="pink-dot" style="background:#e1f3fd; width:96px;height:96px;bottom:50px;left:14%; opacity:0.85;"></span>
+                <span class="pink-dot" style="background:#d3ecfb; width:120px;height:120px;bottom:28px;right:8%; opacity:0.8;"></span>
+
+                <div class="breathe-circle" style="display:flex; align-items:center; justify-content:center; font-size:60px; box-shadow: 0 0 0 18px #b7e2fb, 0 0 0 36px #dff2fd; background:#f7fcff;">
+                    🌬️
+                </div>
+                <h2 id="breatheEmotionTitle" style="font-size:28px; font-weight:900; color:#6d6965; margin:20px 0 8px; letter-spacing:0.5px;">CHILD IS FEELING ANGRY...</h2>
+                <p style="font-size:20px; font-weight:800; color:#7c7874; margin:0 0 6px;">CALM DOWN</p>
+                <p id="breatheGuide" style="font-size:22px; color:#2b7ab8; font-weight:900; margin:0 0 12px;">BREATHE IN...</p>
+                <p id="breatheTimer" style="font-size:18px; font-weight:800; color:#7b9eb8; margin:0 0 18px;">12s</p>
                 <button type="button" class="aess-btn aess-btn-white" onclick="stopBreathing()">I feel better now</button>
             </div>
         </section>
@@ -577,7 +585,6 @@
 <script>
     const COMM_LEVEL = @json($commLevel);
     const CARD_VOICES = @json($cardVoices);
-    const VOICE_BY_TYPE = @json($voiceByType);
     let currentAvatar = @json($customization['avatar'] ?? 'apple');
     let voiceVolume = {{ (int) ($customization['voice_volume'] ?? 80) }};
     let musicVolume = {{ (int) ($customization['music_volume'] ?? 60) }};
@@ -631,38 +638,100 @@
     }
 
     function renderAvatarSvg(avatar, mood = 'normal') {
-        const colors = {
-            apple: { body: '#df7b7d', leaf: '#7b8b6d', stem: '#9f7d6e' },
-            puzzle: { body: '#73b3e8', leaf: '#ffd166', stem: '#4d88c4' },
-            pet: { body: '#e5a96b', leaf: '#c48148', stem: '#8c562c' },
-            car: { body: '#e86f68', leaf: '#77c2e8', stem: '#4b5563' },
-        };
-        const c = colors[avatar] || colors.apple;
-
         let mouth = '<path d="M84 134 Q110 152 136 134" stroke="#454242" stroke-width="6" fill="none" stroke-linecap="round"/>';
         if (mood === 'happy') {
             mouth = '<path d="M82 130 Q110 166 138 130 Z" fill="#f7f4f4" stroke="#454242" stroke-width="5" stroke-linejoin="round"/>';
         } else if (mood === 'angry' || mood === 'sad') {
-            mouth = '<path d="M86 146 Q110 126 134 146" stroke="#454242" stroke-width="6" fill="none" stroke-linecap="round"/>';
+            mouth = '<path d="M86 148 Q110 128 134 148" stroke="#454242" stroke-width="6" fill="none" stroke-linecap="round"/>';
         }
 
+        const brows = mood === 'angry'
+            ? '<line x1="70" y1="88" x2="96" y2="96" stroke="#454242" stroke-width="5" stroke-linecap="round"/><line x1="150" y1="88" x2="124" y2="96" stroke="#454242" stroke-width="5" stroke-linecap="round"/>'
+            : '';
+
         const glasses = mood === 'read'
-            ? `<circle cx="84" cy="108" r="24" fill="rgba(255,255,255,0.28)" stroke="#b6cde3" stroke-width="6"/>
-               <circle cx="136" cy="108" r="24" fill="rgba(255,255,255,0.28)" stroke="#b6cde3" stroke-width="6"/>
-               <line x1="108" y1="108" x2="112" y2="108" stroke="#b6cde3" stroke-width="6"/>
+            ? `<circle cx="84" cy="108" r="22" fill="rgba(255,255,255,0.28)" stroke="#9ab8d8" stroke-width="5"/>
+               <circle cx="136" cy="108" r="22" fill="rgba(255,255,255,0.28)" stroke="#9ab8d8" stroke-width="5"/>
+               <line x1="106" y1="108" x2="114" y2="108" stroke="#9ab8d8" stroke-width="5"/>
                <path d="M48 186 Q80 162 110 176 Q140 162 172 186 L166 202 Q138 184 110 194 Q82 184 54 202 Z" fill="#f2f0ee" stroke="#9f7d6e" stroke-width="4"/>`
             : '';
 
-        const topDecor = avatar === 'pet'
-            ? `<ellipse cx="64" cy="64" rx="22" ry="30" fill="${c.leaf}" transform="rotate(-22 64 64)"/>
-               <ellipse cx="156" cy="64" rx="22" ry="30" fill="${c.leaf}" transform="rotate(22 156 64)"/>`
-            : `<path d="M108 56 L114 34 L124 38 L116 58 Z" fill="${c.stem}"/>
-               <path d="M106 54 Q78 24 62 34 Q72 68 106 58 Z" fill="${c.leaf}"/>`;
+        // 1. PUZZLE AVATAR (Distinct cute jigsaw puzzle piece mascot)
+        if (avatar === 'puzzle') {
+            return `
+                <svg viewBox="0 0 220 220" width="210" height="210" aria-label="Puzzle Companion Avatar">
+                    <rect x="46" y="64" width="128" height="122" rx="24" fill="#6fb3ea"/>
+                    <circle cx="110" cy="54" r="24" fill="#6fb3ea"/>
+                    <circle cx="182" cy="124" r="22" fill="#6fb3ea"/>
+                    <circle cx="48" cy="124" r="18" fill="#ffecec"/>
+                    <circle cx="66" cy="130" r="10" fill="#a8d5f7" opacity="0.6"/>
+                    <circle cx="154" cy="130" r="10" fill="#a8d5f7" opacity="0.6"/>
+                    ${brows}
+                    <ellipse cx="86" cy="108" rx="9.5" ry="14" fill="#3a3940"/>
+                    <circle cx="83" cy="102" r="3.5" fill="#ffffff"/>
+                    <ellipse cx="134" cy="108" rx="9.5" ry="14" fill="#3a3940"/>
+                    <circle cx="131" cy="102" r="3.5" fill="#ffffff"/>
+                    ${mouth}
+                    ${glasses}
+                </svg>
+            `;
+        }
 
+        // 2. PETS AVATAR (Distinct cute golden puppy mascot with floppy ears & nose)
+        if (avatar === 'pet') {
+            return `
+                <svg viewBox="0 0 220 220" width="210" height="210" aria-label="Pet Companion Avatar">
+                    <ellipse cx="48" cy="108" rx="24" ry="44" fill="#c78348" transform="rotate(14 48 108)"/>
+                    <ellipse cx="172" cy="108" rx="24" ry="44" fill="#c78348" transform="rotate(-14 172 108)"/>
+                    <ellipse cx="110" cy="120" rx="68" ry="64" fill="#eab274"/>
+                    <ellipse cx="110" cy="142" rx="34" ry="24" fill="#f7dec0"/>
+                    <ellipse cx="110" cy="126" rx="12" ry="8" fill="#4a3831"/>
+                    <circle cx="107" cy="124" r="2.5" fill="#ffffff" opacity="0.7"/>
+                    ${brows}
+                    <ellipse cx="84" cy="104" rx="9.5" ry="13.5" fill="#3d3430"/>
+                    <circle cx="81" cy="99" r="3.5" fill="#ffffff"/>
+                    <ellipse cx="136" cy="104" rx="9.5" ry="13.5" fill="#3d3430"/>
+                    <circle cx="133" cy="99" r="3.5" fill="#ffffff"/>
+                    ${mouth}
+                    <rect x="76" y="176" width="68" height="12" rx="6" fill="#df6b77"/>
+                    <circle cx="110" cy="186" r="7" fill="#ffd166"/>
+                    ${glasses}
+                </svg>
+            `;
+        }
+
+        // 3. CARS AVATAR (Distinct cute smiling toy car mascot with windshield eyes & wheels)
+        if (avatar === 'car') {
+            return `
+                <svg viewBox="0 0 220 220" width="210" height="210" aria-label="Car Companion Avatar">
+                    <path d="M54 116 L72 68 Q78 56 92 56 L128 56 Q142 56 148 68 L166 116 Z" fill="#e86f68"/>
+                    <path d="M68 112 L81 74 Q85 66 95 66 L125 66 Q135 66 139 74 L152 112 Z" fill="#dff3fc"/>
+                    <rect x="28" y="112" width="164" height="58" rx="22" fill="#e86f68"/>
+                    <rect x="42" y="142" width="136" height="16" rx="8" fill="#f9d8d6" opacity="0.65"/>
+                    <circle cx="48" cy="134" r="10" fill="#ffe082"/>
+                    <circle cx="172" cy="134" r="10" fill="#ffe082"/>
+                    <circle cx="64" cy="174" r="21" fill="#3d434d"/>
+                    <circle cx="64" cy="174" r="9" fill="#d9dfe6"/>
+                    <circle cx="156" cy="174" r="21" fill="#3d434d"/>
+                    <circle cx="156" cy="174" r="9" fill="#d9dfe6"/>
+                    ${brows}
+                    <ellipse cx="90" cy="94" rx="8.5" ry="12" fill="#3a3940"/>
+                    <circle cx="87" cy="90" r="3" fill="#ffffff"/>
+                    <ellipse cx="130" cy="94" rx="8.5" ry="12" fill="#3a3940"/>
+                    <circle cx="127" cy="90" r="3" fill="#ffffff"/>
+                    <g transform="translate(0, 12)">${mouth}</g>
+                    ${glasses}
+                </svg>
+            `;
+        }
+
+        // 4. APPLE AVATAR (Default mascot matching SRS Figure 6.2.3.1)
         return `
-            <svg viewBox="0 0 220 220" width="210" height="210" aria-label="Companion Avatar">
-                ${topDecor}
-                <ellipse cx="110" cy="126" rx="76" ry="68" fill="${c.body}"/>
+            <svg viewBox="0 0 220 220" width="210" height="210" aria-label="Apple Companion Avatar">
+                <path d="M108 56 L114 34 L124 38 L116 58 Z" fill="#9f7d6e"/>
+                <path d="M106 54 Q78 24 62 34 Q72 68 106 58 Z" fill="#7b8b6d"/>
+                <ellipse cx="110" cy="126" rx="76" ry="68" fill="#df7b7d"/>
+                ${brows}
                 <ellipse cx="84" cy="108" rx="10" ry="15" fill="#454242"/>
                 <circle cx="81" cy="102" r="3.5" fill="#ffffff"/>
                 <ellipse cx="136" cy="108" rx="10" ry="15" fill="#454242"/>
@@ -679,6 +748,15 @@
         document.querySelectorAll('.cm-av-opt').forEach(el => {
             el.classList.toggle('active', el.dataset.av === currentAvatar);
         });
+        // Subtle calm room-wall theme tint based on selected Favourite Item
+        const wallByAvatar = {
+            apple: 'linear-gradient(to bottom, #ffecec 0%, #ffecec 60%, #d5cfc4 60%, #d5cfc4 100%)',
+            puzzle: 'linear-gradient(to bottom, #e9f4fd 0%, #e9f4fd 60%, #d5cfc4 60%, #d5cfc4 100%)',
+            pet: 'linear-gradient(to bottom, #fdf3e6 0%, #fdf3e6 60%, #d5cfc4 60%, #d5cfc4 100%)',
+            car: 'linear-gradient(to bottom, #edf7f2 0%, #edf7f2 60%, #d5cfc4 60%, #d5cfc4 100%)',
+        };
+        const stage = document.querySelector('.room-stage');
+        if (stage) stage.style.background = wallByAvatar[currentAvatar] || wallByAvatar.apple;
     }
 
     function getDisplayLabel(item) {
@@ -767,19 +845,17 @@
         setReadButtonsReady(board, true);
     }
 
-    // Plays sound ONLY at the initial card selection stage (prefers card's recorded parent voice -> level voice -> TTS)
+    // Plays sound ONLY at initial card selection:
+    // - If Parent recorded a voice for THIS card -> play Parent's recorded voice
+    // - If NOT recorded -> play System default TTS voice (never mix other cards' recordings)
     function playInitialCardVoice(item) {
         stopAllAudio();
 
         const cardClip = CARD_VOICES[item.key] || null;
-        const mapLevel = COMM_LEVEL === 'Single Words' ? 'Single Word' : COMM_LEVEL;
-        const levelClip = VOICE_BY_TYPE[mapLevel] || null;
-        const clipUrl = cardClip || levelClip;
-
         const textToSpeak = COMM_LEVEL === 'Single Words' ? item.word : item.phrase;
 
-        if (clipUrl) {
-            currentAudio = new Audio(clipUrl);
+        if (cardClip) {
+            currentAudio = new Audio(cardClip);
             currentAudio.volume = Math.max(0, Math.min(1, voiceVolume / 100));
             currentAudio.play().catch(() => ttsSpeak(textToSpeak));
         } else {
@@ -854,21 +930,25 @@
 
     function openBreathing() {
         stopAllAudio();
+        const emotionWord = selectedItem ? selectedItem.word.toUpperCase() : 'ANGRY';
+        const titleEl = document.getElementById('breatheEmotionTitle');
+        if (titleEl) titleEl.textContent = 'CHILD IS FEELING ' + emotionWord + '...';
         showScene('sceneBreathe');
         let sec = 12;
         const tEl = document.getElementById('breatheTimer');
         const gEl = document.getElementById('breatheGuide');
         tEl.textContent = sec + 's';
-
+        gEl.textContent = 'BREATHE IN...';
         clearInterval(breatheInterval);
         breatheInterval = setInterval(() => {
             sec--;
-            tEl.textContent = sec + 's';
-            gEl.textContent = (Math.floor(sec / 4) % 2 === 0) ? 'Breathe out gently...' : 'Breathe in slowly...';
             if (sec <= 0) {
                 clearInterval(breatheInterval);
-                gEl.textContent = 'Great job! You are calm and ready ⭐';
-                tEl.textContent = 'Done!';
+                tEl.textContent = 'Great job! 🌿';
+                gEl.textContent = 'You are calm and safe.';
+            } else {
+                tEl.textContent = sec + 's';
+                gEl.textContent = Math.floor((12 - sec) / 4) % 2 === 0 ? 'BREATHE IN...' : 'BREATHE OUT...';
             }
         }, 1000);
     }

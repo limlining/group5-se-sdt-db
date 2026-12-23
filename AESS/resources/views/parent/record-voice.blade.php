@@ -1,178 +1,202 @@
+@extends('layouts.parent-screening')
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
+@section('title', 'Record Parent Voice | AESS')
+@section('main_bg', 'bg-warm')
 
-    <title>Record Parent Voice | AESS</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
+@push('styles')
+<style>
+        .rv-header {
+            margin-bottom: 18px;
         }
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f5f3ef;
-            color: #383838;
+        .rv-header h1 {
+            font-size: 26px;
+            font-weight: 800;
+            margin: 0 0 6px;
         }
 
-        .page {
-            max-width: 1050px;
-            margin: 40px auto;
-            padding: 20px;
-        }
-
-        .header {
-            margin-bottom: 30px;
-        }
-
-        .header h1 {
-            font-size: 25px;
-            margin-bottom: 8px;
-        }
-
-        .header p {
-            color: #888;
+        .rv-header p {
+            color: #777;
             font-size: 14px;
+            margin: 0;
+        }
+
+        .sync-banner {
+            background: #ffffff;
+            border: 1px solid #ece7e1;
+            border-radius: 14px;
+            padding: 13px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13.5px;
+        }
+
+        .sync-chips {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sync-chip {
+            background: #f5f2ee;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .sync-chip.ok {
+            background: #e6f9ed;
+            color: #1f6f3d;
         }
 
         .main-layout {
             display: grid;
-            grid-template-columns: 0.85fr 1.2fr;
-            gap: 25px;
+            grid-template-columns: 1.05fr 1fr;
+            gap: 24px;
+            align-items: start;
         }
 
         .card {
             background: #fff;
             border-radius: 18px;
-            padding: 28px;
+            padding: 26px;
             box-shadow: 0 5px 18px rgba(0,0,0,0.04);
         }
 
         .card h2 {
             font-size: 18px;
-            margin-top: 0;
-            margin-bottom: 22px;
+            margin: 0 0 14px;
         }
 
-        /* Voice type selection */
+        .group-title {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #998f88;
+            text-transform: uppercase;
+            margin: 14px 0 10px;
+        }
 
-        .voice-option {
-            display: block;
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .item-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
             width: 100%;
-            padding: 16px;
-            margin-bottom: 15px;
-            background: white;
-            border: 1px solid #e5e1dd;
-            border-radius: 12px;
-            color: #555;
-            font-size: 14px;
-            font-weight: bold;
+            padding: 12px 13px;
+            background: #fff;
+            border: 1.5px solid #ebe6e1;
+            border-radius: 13px;
+            color: #3f3b38;
+            font-size: 13.5px;
+            font-weight: 700;
             cursor: pointer;
-            transition: 0.2s;
+            transition: 0.16s;
+            text-align: left;
+            font-family: inherit;
         }
 
-        .voice-option:hover,
-        .voice-option.active {
-            border-color: #df8293;
+        .item-option:hover {
+            border-color: #e47f93;
+            background: #fff8fa;
+        }
+
+        .item-option.active {
+            border-color: #df6c83;
             background: #fff0f3;
-            color: #c95f77;
+            color: #b5455d;
+            box-shadow: 0 3px 10px rgba(223, 108, 131, 0.15);
         }
 
-        /* Recorder */
+        .item-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .item-emoji {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .item-badge {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .item-badge.saved {
+            background: #d8f5e2;
+            color: #1c743d;
+        }
+
+        .item-badge.system {
+            background: #f1efec;
+            color: #827c77;
+        }
 
         .recorder {
             text-align: center;
+            position: sticky;
+            top: 86px;
         }
 
-        .mic-button {
-            width: 135px;
-            height: 135px;
-            margin: 20px auto;
-            border: 10px solid #f8d7df;
-            border-radius: 50%;
-            background: #fff0f3;
-            color: #dc8195;
-            font-size: 48px;
-            cursor: pointer;
-            box-shadow: 0 0 0 8px #fce9ed;
-            transition: 0.2s;
-        }
-
-        .mic-button.recording {
-            animation: pulse 1.2s infinite;
-            background: #f9d2dc;
-        }
-
-        @keyframes pulse {
-            50% {
-                box-shadow: 0 0 0 17px #fce9ed;
-            }
-        }
-
-        .timer {
-            font-size: 19px;
-            font-weight: bold;
-            margin: 15px 0 25px;
-            color: #d8758c;
-        }
-
-        .controls {
+        .selected-card-banner {
+            background: #faf6f2;
+            border: 1px solid #ede6de;
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
             display: flex;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            text-align: left;
         }
 
-        .btn {
-            border: none;
-            border-radius: 25px;
-            padding: 12px 20px;
+        .selected-card-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: #2f2b29;
+        }
+
+        .selected-card-sub {
+            font-size: 12.5px;
+            color: #7c7570;
+            margin-top: 2px;
+        }
+
+        .tts-btn {
+            border: 1px solid #ddd6cf;
+            background: #fff;
+            color: #4b4642;
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
-            font-weight: bold;
+            white-space: nowrap;
         }
 
-        .start-btn {
-            background: #e47f93;
-            color: white;
-        }
-
-        .stop-btn {
-            background: #f2e6e8;
-            color: #a66b79;
-        }
-
-        .save-btn {
-            width: 100%;
-            margin-top: 30px;
-            padding: 15px;
-            border: none;
-            border-radius: 12px;
-            background: #dedede;
-            color: #777;
-            font-weight: bold;
-            cursor: not-allowed;
-        }
-
-        .save-btn.ready {
-            background: #e47f93;
-            color: white;
-            cursor: pointer;
-        }
-
-        .status {
-            margin-top: 18px;
-            font-size: 13px;
-            color: #888;
-        }
-
-        audio {
-            width: 100%;
-            margin-top: 16px;
+        .tts-btn:hover {
+            border-color: #5b4ef5;
+            color: #5b4ef5;
         }
 
         .mode-tabs {
@@ -180,7 +204,7 @@
             background: #f5eff1;
             padding: 4px;
             border-radius: 999px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             gap: 4px;
         }
 
@@ -189,7 +213,7 @@
             background: transparent;
             color: #77686d;
             font-size: 13px;
-            font-weight: bold;
+            font-weight: 700;
             padding: 8px 16px;
             border-radius: 999px;
             cursor: pointer;
@@ -201,6 +225,82 @@
             color: #fff;
             box-shadow: 0 2px 8px rgba(228, 127, 147, 0.35);
         }
+
+        .mic-button {
+            width: 124px;
+            height: 124px;
+            margin: 14px auto;
+            border: 10px solid #f8d7df;
+            border-radius: 50%;
+            background: #fff0f3;
+            color: #dc8195;
+            font-size: 44px;
+            cursor: pointer;
+            box-shadow: 0 0 0 8px #fce9ed;
+            transition: 0.2s;
+        }
+
+        .mic-button.recording {
+            animation: pulse 1.2s infinite;
+            background: #f9d2dc;
+        }
+
+        @keyframes pulse {
+            50% { box-shadow: 0 0 0 17px #fce9ed; }
+        }
+
+        .timer {
+            font-size: 19px;
+            font-weight: 800;
+            margin: 10px 0 16px;
+            color: #d8758c;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 25px;
+            padding: 11px 18px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13.5px;
+        }
+
+        .start-btn { background: #e47f93; color: white; }
+        .stop-btn { background: #f2e6e8; color: #a66b79; }
+
+        .save-btn {
+            width: 100%;
+            margin-top: 18px;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #dedede;
+            color: #777;
+            font-weight: 800;
+            cursor: not-allowed;
+            font-size: 14px;
+        }
+
+        .save-btn.ready {
+            background: #e47f93;
+            color: white;
+            cursor: pointer;
+        }
+
+        .status {
+            margin-top: 14px;
+            font-size: 13px;
+            color: #7c7772;
+        }
+
+        audio { width: 100%; margin-top: 12px; }
 
         .secure-warning {
             display: none;
@@ -230,8 +330,8 @@
         .live-video-wrap {
             position: relative;
             width: 100%;
-            max-width: 420px;
-            margin: 12px auto;
+            max-width: 400px;
+            margin: 10px auto;
             border-radius: 14px;
             overflow: hidden;
             background: #1a1a1f;
@@ -240,7 +340,7 @@
 
         .live-video-wrap video {
             width: 100%;
-            max-height: 260px;
+            max-height: 240px;
             display: block;
             object-fit: cover;
         }
@@ -263,13 +363,11 @@
             align-items: flex-end;
             justify-content: center;
             gap: 5px;
-            height: 40px;
-            margin: 8px auto 12px;
+            height: 36px;
+            margin: 6px auto 8px;
         }
 
-        .voice-meter.active {
-            display: flex;
-        }
+        .voice-meter.active { display: flex; }
 
         .voice-bar {
             width: 6px;
@@ -281,39 +379,43 @@
 
         .preview-video {
             width: 100%;
-            max-height: 280px;
-            margin-top: 16px;
+            max-height: 250px;
+            margin-top: 12px;
             border-radius: 12px;
             background: #111;
         }
 
-        /* Saved recordings */
-
-        .saved-section {
-            margin-top: 30px;
-        }
-
-        .recording-item {
-            padding: 18px;
-            border: 1px solid #eee;
+        .current-saved-box {
+            margin-top: 16px;
+            background: #f2fbf5;
+            border: 1px solid #ccebd7;
             border-radius: 12px;
-            margin-bottom: 15px;
+            padding: 12px 14px;
+            text-align: left;
+            display: none;
         }
 
-        .recording-item strong {
-            display: block;
-            margin-bottom: 8px;
+        .current-saved-box .box-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #1f743e;
         }
 
-        .recording-item small {
-            color: #999;
+        .delete-link {
+            background: none;
+            border: none;
+            color: #c92a2a;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 6px;
         }
 
-        .recording-item audio {
-            display: block;
-        }
-
-        /* Success popup */
+        .delete-link:hover { text-decoration: underline; }
 
         .modal {
             display: none;
@@ -323,102 +425,143 @@
             align-items: center;
             justify-content: center;
             padding: 20px;
-            z-index: 10;
+            z-index: 80;
         }
 
         .modal-content {
             background: white;
-            width: 320px;
-            padding: 35px 25px;
+            width: 330px;
+            padding: 32px 24px;
             border-radius: 20px;
             text-align: center;
-            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            box-shadow: 0 5px 25px rgba(0,0,0,0.12);
         }
 
         .modal-content h2 {
-            font-size: 19px;
-            color: #555;
-            line-height: 1.6;
+            font-size: 18px;
+            color: #3f3b38;
+            line-height: 1.5;
+            margin: 0 0 10px;
+        }
+
+        .modal-content p {
+            font-size: 13px;
+            color: #777;
+            margin: 0 0 16px;
         }
 
         .modal-content button {
-            margin-top: 15px;
             background: #e47f93;
             color: white;
             border: none;
             border-radius: 20px;
-            padding: 12px 25px;
+            padding: 11px 26px;
+            font-weight: 700;
             cursor: pointer;
         }
 
-        /* Mobile */
-
-        @media (max-width: 700px) {
-            .page {
-                margin: 15px auto;
-                padding: 15px;
-            }
-
-            .main-layout {
-                grid-template-columns: 1fr;
-            }
-
-            .card {
-                padding: 22px;
-            }
+        @media (max-width: 820px) {
+            .main-layout { grid-template-columns: 1fr; }
+            .recorder { position: static; }
         }
-    </style>
-</head>
+        @media (max-width: 520px) {
+            .items-grid { grid-template-columns: 1fr; }
+        }
+</style>
+@endpush
 
-<body>
+@section('content')
+    <div class="aess-breadcrumb">
+        <a href="{{ route('parent.dashboard') }}">Parent Dashboard</a> <span>/</span> <span>Parent Voice</span>
+    </div>
 
-<div class="page">
+    <div class="aess-page-header" style="margin-bottom:16px;">
+        <div class="rv-header" style="margin:0;">
+            <h1>Record Parent Voice &amp; Video</h1>
+            <p>Recorded cards play <strong>your voice</strong> in Child Mode; unrecorded cards automatically use <strong>System TTS voice</strong>.</p>
+        </div>
+        <a href="{{ route('child.communication') }}" class="aess-btn aess-btn-primary">☺ Open Child Mode →</a>
+    </div>
 
-    <div class="header">
-        <h1>Record Parent Voice &amp; Video</h1>
-        <p>Speak directly into your microphone (or camera + mic) and save it for your child's communication support.</p>
+    <div class="sync-banner">
+        <div class="sync-chips">
+            <span class="sync-chip">👧 Child: <strong>{{ $child->child_name ?? 'Not set' }}</strong></span>
+            <span class="sync-chip">💬 Level: <strong>{{ $commLevel }}</strong></span>
+            <span class="sync-chip">⭐ Favourite Avatar: <strong>{{ $child->favourite_item ?? 'Apple' }}</strong></span>
+        </div>
+        <span class="sync-chip ok" id="savedCounterChip">🎙️ {{ count($cardVoices) }} / {{ count($items) }} cards have Parent Voice</span>
     </div>
 
     <div class="secure-warning" id="secureWarning">
         <strong>⚠️ Microphone / Camera is blocked on <code>http://group5-se-sdt-db.test</code></strong><br>
-        Chrome requires <code>localhost</code> or <code>https://</code> to allow real microphone &amp; camera recording. Click below to open this exact page on <code>localhost</code> so you can record immediately:
+        Chrome requires <code>localhost</code> or <code>https://</code> for real microphone &amp; camera recording. Click below to open on <code>localhost</code> and record immediately:
         <br>
         <a id="localhostLink" href="http://localhost/group5-se-sdt-db/AESS/public/parent/record-voice">🔓 Open on localhost to Record Now</a>
     </div>
 
     <div class="main-layout">
 
-        <!-- LEFT: VOICE TYPE -->
-
+        <!-- LEFT: ALL 12 COMMUNICATION CARDS (100% SYNCED WITH CHILD BOARD) -->
         <section class="card">
+            <h2>Choose Communication Item to Record</h2>
 
-            <h2>Parent Voice Chosen</h2>
+            <div class="group-title">I FEEL... (Emotions)</div>
+            <div class="items-grid" id="feelItemsGrid">
+                @foreach ($items as $item)
+                    @if ($item['board'] === 'feel')
+                        @php $isSaved = isset($cardVoices[$item['key']]); @endphp
+                        <button type="button"
+                                class="item-option {{ $loop->first ? 'active' : '' }}"
+                                data-key="{{ $item['key'] }}"
+                                data-emoji="{{ $item['emoji'] }}"
+                                data-word="{{ $item['word'] }}"
+                                data-phrase="{{ $item['phrase'] }}">
+                            <span class="item-left">
+                                <span class="item-emoji">{{ $item['emoji'] }}</span>
+                                <span>{{ $commLevel === 'Short Phrases' ? $item['phrase'] : $item['word'] }}</span>
+                            </span>
+                            <span class="item-badge {{ $isSaved ? 'saved' : 'system' }}" id="badge-{{ $item['key'] }}">
+                                {{ $isSaved ? '🎙️ Parent' : '🔊 System' }}
+                            </span>
+                        </button>
+                    @endif
+                @endforeach
+            </div>
 
-            <button type="button"
-                    class="voice-option active"
-                    data-type="Non-verbal">
-                Non-verbal
-            </button>
-
-            <button type="button"
-                    class="voice-option"
-                    data-type="Single Word">
-                Single Word
-            </button>
-
-            <button type="button"
-                    class="voice-option"
-                    data-type="Short Phrases">
-                Short Phrases
-            </button>
-
+            <div class="group-title">I WANT... (Activities)</div>
+            <div class="items-grid" id="wantItemsGrid">
+                @foreach ($items as $item)
+                    @if ($item['board'] === 'want')
+                        @php $isSaved = isset($cardVoices[$item['key']]); @endphp
+                        <button type="button"
+                                class="item-option"
+                                data-key="{{ $item['key'] }}"
+                                data-emoji="{{ $item['emoji'] }}"
+                                data-word="{{ $item['word'] }}"
+                                data-phrase="{{ $item['phrase'] }}">
+                            <span class="item-left">
+                                <span class="item-emoji">{{ $item['emoji'] }}</span>
+                                <span>{{ $commLevel === 'Short Phrases' ? $item['phrase'] : $item['word'] }}</span>
+                            </span>
+                            <span class="item-badge {{ $isSaved ? 'saved' : 'system' }}" id="badge-{{ $item['key'] }}">
+                                {{ $isSaved ? '🎙️ Parent' : '🔊 System' }}
+                            </span>
+                        </button>
+                    @endif
+                @endforeach
+            </div>
         </section>
 
         <!-- RIGHT: RECORDER -->
-
         <section class="card recorder">
 
-            <h2>Recording Parent Voice / Video</h2>
+            <div class="selected-card-banner">
+                <div>
+                    <div class="selected-card-title" id="selectedCardTitle">😊 Happy</div>
+                    <div class="selected-card-sub" id="selectedCardSub">Currently playing: System Voice (Default)</div>
+                </div>
+                <button type="button" class="tts-btn" id="testSystemVoiceBtn">🔊 Test System Voice</button>
+            </div>
 
             <div class="mode-tabs" role="tablist">
                 <button type="button" class="mode-tab active" id="modeAudioBtn" data-mode="audio">🎙️ Voice Only</button>
@@ -447,133 +590,70 @@
                 <span class="voice-bar"></span><span class="voice-bar"></span><span class="voice-bar"></span>
             </div>
 
-            <div class="timer" id="timer">
-                00:00
-            </div>
+            <div class="timer" id="timer">00:00</div>
 
             <div class="controls">
-
-                <button type="button"
-                        class="btn start-btn"
-                        id="startButton">
-                    ● Start Recording
-                </button>
-
-                <button type="button"
-                        class="btn stop-btn"
-                        id="stopButton"
-                        disabled>
-                    ■ Stop Recording
-                </button>
-
+                <button type="button" class="btn start-btn" id="startButton">● Start Recording</button>
+                <button type="button" class="btn stop-btn" id="stopButton" disabled>■ Stop Recording</button>
             </div>
 
             <div class="status" id="status">
-                Click the mic or "Start Recording" and speak directly into your microphone.
+                Click the mic or "Start Recording" and speak clearly (up to 10s recommended).
             </div>
 
             <audio id="previewAudio" controls hidden></audio>
             <video id="previewVideo" class="preview-video" controls playsinline hidden></video>
 
-            <button type="button"
-                    class="save-btn"
-                    id="saveButton"
-                    disabled>
-                ▣ SAVE
+            <button type="button" class="save-btn" id="saveButton" disabled>
+                💾 SAVE &amp; SYNC TO CHILD MODE
             </button>
+
+            <div class="current-saved-box" id="currentSavedBox">
+                <div class="box-head">
+                    <span>✓ Saved Parent Recording (Active in Child Mode)</span>
+                    <button type="button" class="delete-link" id="deleteCardBtn">🗑️ Revert to System Voice</button>
+                </div>
+                <audio id="savedCardAudio" controls hidden></audio>
+                <video id="savedCardVideo" controls playsinline class="preview-video" hidden></video>
+            </div>
 
         </section>
 
     </div>
 
-    <!-- PREVIOUS RECORDINGS -->
-
-    <section class="card saved-section">
-
-        <h2>Saved Parent Voices &amp; Videos</h2>
-
-        @forelse ($recordings as $record)
-            @php $isVideo = str_starts_with($record->file_name ?? '', 'vid-'); @endphp
-
-            <div class="recording-item">
-
-                <strong>{{ $record->voice_type }} {{ $isVideo ? '🎬 Video + Voice' : '🎙️ Voice' }}</strong>
-
-                <small>{{ $record->created_at }}</small>
-
-                @if ($isVideo)
-                    <video controls playsinline class="preview-video" style="margin-top:12px;">
-                        <source src="{{ asset($record->file_path) }}">
-                        Your browser does not support video playback.
-                    </video>
-                @else
-                    <audio controls preload="none">
-                        <source src="{{ asset($record->file_path) }}">
-                        Your browser does not support audio playback.
-                    </audio>
-                @endif
-
-            </div>
-
-        @empty
-
-            <p class="status">No recordings saved yet.</p>
-
-        @endforelse
-
-    </section>
-
-    <p style="margin-top:25px;">
-        <a href="{{ route('parent.dashboard') }}" style="color:#777;">
-            ← Back to Parent Dashboard
-        </a>
-    </p>
-
-</div>
-
-<!-- SUCCESS POPUP -->
-
-<div class="modal" id="successModal">
-
-    <div class="modal-content">
-
-        <h2>
-            ✓<br>
-            VOICE HAS<br>
-            BEEN SAVED
-        </h2>
-
-        <button type="button" onclick="closeSuccessModal()">
-            Done
-        </button>
-
+    <!-- SUCCESS POPUP -->
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <h2>✓ VOICE SAVED &amp; SYNCED</h2>
+            <p id="successModalMsg">Your recording is now live on the Child Communication Board.</p>
+            <button type="button" onclick="closeSuccessModal()">Done</button>
+        </div>
     </div>
+@endsection
 
-</div>
-
+@push('scripts')
 <script>
+const COMM_LEVEL = @json($commLevel);
+const CARD_VOICES = @json($cardVoices);
+const TOTAL_ITEMS = {{ count($items) }};
 
-// ==========================================
-// 1. RECORDING VARIABLES
-// ==========================================
+let selectedCard = {
+    key: 'happy',
+    emoji: '😊',
+    word: 'Happy',
+    phrase: 'I feel happy'
+};
 
 let mediaRecorder = null;
 let activeStream = null;
 let audioChunks = [];
 let recordedBlob = null;
 let recordedUrl = null;
-let selectedVoiceType = "Non-verbal";
-let mediaKind = "audio"; // 'audio' or 'video'
-
+let mediaKind = "audio";
 let seconds = 0;
 let timerInterval = null;
 let audioCtx = null;
 let meterAnimFrame = null;
-
-
-// ==========================================
-// 2. ELEMENTS
-// ==========================================
 
 const micButton = document.getElementById("micButton");
 const audioIconWrap = document.getElementById("audioIconWrap");
@@ -588,26 +668,98 @@ const modeVideoBtn = document.getElementById("modeVideoBtn");
 const startButton = document.getElementById("startButton");
 const stopButton = document.getElementById("stopButton");
 const saveButton = document.getElementById("saveButton");
+const deleteCardBtn = document.getElementById("deleteCardBtn");
+const testSystemVoiceBtn = document.getElementById("testSystemVoiceBtn");
 
 const timerDisplay = document.getElementById("timer");
 const statusDisplay = document.getElementById("status");
-
 const previewAudio = document.getElementById("previewAudio");
 const previewVideo = document.getElementById("previewVideo");
+const currentSavedBox = document.getElementById("currentSavedBox");
+const savedCardAudio = document.getElementById("savedCardAudio");
+const savedCardVideo = document.getElementById("savedCardVideo");
 const successModal = document.getElementById("successModal");
 const secureWarning = document.getElementById("secureWarning");
 const localhostLink = document.getElementById("localhostLink");
 
-// Show localhost helper if opened via non-HTTPS virtual host (http://group5-se-sdt-db.test)
 if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     secureWarning.style.display = "block";
     localhostLink.href = "http://localhost/group5-se-sdt-db/AESS/public/parent/record-voice";
 }
 
+function updateSavedCounter() {
+    const count = Object.keys(CARD_VOICES).length;
+    document.getElementById("savedCounterChip").textContent =
+        "🎙️ " + count + " / " + TOTAL_ITEMS + " cards have Parent Voice";
+}
 
-// ==========================================
-// 3. MODE & VOICE TYPE SELECTION
-// ==========================================
+function refreshSelectedCardUI() {
+    const displayLabel = COMM_LEVEL === 'Short Phrases' ? selectedCard.phrase : selectedCard.word;
+    document.getElementById("selectedCardTitle").textContent = selectedCard.emoji + " " + displayLabel;
+
+    const saved = CARD_VOICES[selectedCard.key] || null;
+    if (saved) {
+        document.getElementById("selectedCardSub").textContent =
+            "Active in Child Mode: 🎙️ Parent's Recorded Voice";
+        currentSavedBox.style.display = "block";
+        if (saved.is_video) {
+            savedCardAudio.hidden = true;
+            savedCardVideo.src = saved.url;
+            savedCardVideo.hidden = false;
+        } else {
+            savedCardVideo.hidden = true;
+            savedCardAudio.src = saved.url;
+            savedCardAudio.hidden = false;
+        }
+    } else {
+        document.getElementById("selectedCardSub").textContent =
+            "Active in Child Mode: 🔊 System Voice (Default TTS)";
+        currentSavedBox.style.display = "none";
+        savedCardAudio.hidden = true;
+        savedCardVideo.hidden = true;
+    }
+
+    // Reset unsaved recording preview when switching cards
+    recordedBlob = null;
+    previewAudio.hidden = true;
+    previewVideo.hidden = true;
+    saveButton.disabled = true;
+    saveButton.classList.remove("ready");
+    saveButton.textContent = "💾 SAVE & SYNC TO CHILD MODE";
+    timerDisplay.textContent = "00:00";
+    statusDisplay.textContent = 'Ready to record "' + displayLabel + '". Speak clearly into your mic.';
+}
+
+document.querySelectorAll(".item-option").forEach(btn => {
+    btn.addEventListener("click", function() {
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+            alert("Please stop recording before switching communication item.");
+            return;
+        }
+        document.querySelectorAll(".item-option").forEach(i => i.classList.remove("active"));
+        this.classList.add("active");
+        selectedCard = {
+            key: this.dataset.key,
+            emoji: this.dataset.emoji,
+            word: this.dataset.word,
+            phrase: this.dataset.phrase
+        };
+        refreshSelectedCardUI();
+    });
+});
+
+testSystemVoiceBtn.addEventListener("click", function() {
+    if (!('speechSynthesis' in window)) {
+        alert("System Text-to-Speech is not supported in this browser.");
+        return;
+    }
+    window.speechSynthesis.cancel();
+    const text = COMM_LEVEL === 'Single Words' ? selectedCard.word : selectedCard.phrase;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.88;
+    window.speechSynthesis.speak(u);
+});
 
 function setMediaKind(kind) {
     if (mediaRecorder && mediaRecorder.state === "recording") {
@@ -619,31 +771,10 @@ function setMediaKind(kind) {
     modeVideoBtn.classList.toggle("active", kind === "video");
     audioIconWrap.style.display = kind === "audio" ? "block" : "none";
     liveVideoWrap.style.display = kind === "video" ? "block" : "none";
-    statusDisplay.textContent = kind === "video"
-        ? "Video + Voice mode ready. Click Start Recording and speak into your camera & mic."
-        : "Voice mode ready. Click the mic or Start Recording and speak directly.";
 }
 
 modeAudioBtn.addEventListener("click", () => setMediaKind("audio"));
 modeVideoBtn.addEventListener("click", () => setMediaKind("video"));
-
-document.querySelectorAll(".voice-option").forEach(button => {
-    button.addEventListener("click", function() {
-        if (mediaRecorder && mediaRecorder.state === "recording") {
-            alert("Please stop recording before changing voice type.");
-            return;
-        }
-        document.querySelectorAll(".voice-option").forEach(item => item.classList.remove("active"));
-        this.classList.add("active");
-        selectedVoiceType = this.dataset.type;
-        statusDisplay.textContent = "Selected: " + selectedVoiceType;
-    });
-});
-
-
-// ==========================================
-// 4. LIVE VOICE METER (Visual feedback when speaking)
-// ==========================================
 
 function startVoiceMeter(stream) {
     try {
@@ -654,47 +785,31 @@ function startVoiceMeter(stream) {
         const analyser = audioCtx.createAnalyser();
         analyser.fftSize = 64;
         source.connect(analyser);
-
         const dataArray = new Uint8Array(analyser.frequencyBinCount);
         voiceMeter.classList.add("active");
-
         function tick() {
             analyser.getByteFrequencyData(dataArray);
             meterBars.forEach((bar, i) => {
                 const val = dataArray[(i * 2) % dataArray.length] || 0;
-                const height = Math.max(6, Math.min(38, Math.round((val / 255) * 38)));
-                bar.style.height = height + "px";
+                bar.style.height = Math.max(6, Math.min(34, Math.round((val / 255) * 34))) + "px";
             });
             meterAnimFrame = requestAnimationFrame(tick);
         }
         tick();
-    } catch (e) {
-        console.warn("Meter unavailable:", e);
-    }
+    } catch (e) {}
 }
 
 function stopVoiceMeter() {
-    if (meterAnimFrame) {
-        cancelAnimationFrame(meterAnimFrame);
-        meterAnimFrame = null;
-    }
-    if (audioCtx) {
-        audioCtx.close().catch(() => {});
-        audioCtx = null;
-    }
+    if (meterAnimFrame) { cancelAnimationFrame(meterAnimFrame); meterAnimFrame = null; }
+    if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
     voiceMeter.classList.remove("active");
     meterBars.forEach(bar => { bar.style.height = "8px"; });
 }
 
-
-// ==========================================
-// 5. START & STOP RECORDING
-// ==========================================
-
 async function startRecording() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         secureWarning.style.display = "block";
-        alert("Chrome blocks microphone/camera on http://group5-se-sdt-db.test. Please click the yellow banner button to open on http://localhost/group5-se-sdt-db/AESS/public/parent/record-voice !");
+        alert("Chrome blocks mic/camera on http://group5-se-sdt-db.test. Please click the yellow banner button to open on localhost!");
         return;
     }
 
@@ -731,23 +846,17 @@ async function startRecording() {
         recordedBlob = null;
 
         mediaRecorder.ondataavailable = function(event) {
-            if (event.data && event.data.size > 0) {
-                audioChunks.push(event.data);
-            }
+            if (event.data && event.data.size > 0) audioChunks.push(event.data);
         };
 
         mediaRecorder.onstop = function() {
             stopVoiceMeter();
             recLiveBadge.style.display = "none";
-
             const fallbackMime = mediaKind === "video" ? "video/webm" : "audio/webm";
             const actualType = mediaRecorder.mimeType || fallbackMime;
-
             recordedBlob = new Blob(audioChunks, { type: actualType });
 
-            if (recordedUrl) {
-                URL.revokeObjectURL(recordedUrl);
-            }
+            if (recordedUrl) URL.revokeObjectURL(recordedUrl);
             recordedUrl = URL.createObjectURL(recordedBlob);
 
             if (mediaKind === "video") {
@@ -764,12 +873,11 @@ async function startRecording() {
 
             saveButton.disabled = false;
             saveButton.classList.add("ready");
-            saveButton.textContent = "▣ SAVE";
-
-            statusDisplay.textContent = "Recording completed! Play the preview above, then click SAVE.";
+            saveButton.textContent = "💾 SAVE & SYNC TO CHILD MODE";
+            statusDisplay.textContent = "Preview your recording above, then click SAVE to sync with Child Mode.";
 
             if (activeStream) {
-                activeStream.getTracks().forEach(track => track.stop());
+                activeStream.getTracks().forEach(t => t.stop());
                 activeStream = null;
             }
         };
@@ -779,14 +887,15 @@ async function startRecording() {
 
         seconds = 0;
         timerDisplay.textContent = "00:00";
-
         timerInterval = setInterval(function() {
             seconds++;
-            const minutes = Math.floor(seconds / 60);
-            const remainingSeconds = seconds % 60;
-            timerDisplay.textContent =
-                String(minutes).padStart(2, "0") + ":" +
-                String(remainingSeconds).padStart(2, "0");
+            const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+            const s = String(seconds % 60).padStart(2, "0");
+            timerDisplay.textContent = m + ":" + s;
+            // Gentle auto-stop at 10 seconds per SRS specification (max 10s clip)
+            if (seconds >= 10) {
+                stopRecording();
+            }
         }, 1000);
 
         micButton.classList.add("recording");
@@ -796,17 +905,16 @@ async function startRecording() {
         saveButton.classList.remove("ready");
         previewAudio.hidden = true;
         previewVideo.hidden = true;
-
         statusDisplay.textContent = mediaKind === "video"
-            ? "🎬 Recording video & voice... Speak now!"
-            : "🎙️ Recording voice... Speak now!";
+            ? "🎬 Recording video & voice... Speak now! (max 10s)"
+            : "🎙️ Recording voice... Speak now! (max 10s)";
 
     } catch (error) {
         console.error(error);
         if (error && error.name === "NotAllowedError") {
-            alert("Permission denied. Please allow Microphone / Camera access in your browser address bar and try again.");
+            alert("Microphone/Camera permission denied. Please allow permission in your browser address bar.");
         } else if (error && error.name === "NotFoundError") {
-            alert("No microphone or camera was detected on this device.");
+            alert("No microphone or camera detected on this device.");
         } else {
             alert("Unable to start recording: " + (error.message || error));
         }
@@ -826,84 +934,108 @@ function stopRecording() {
 startButton.addEventListener("click", startRecording);
 stopButton.addEventListener("click", stopRecording);
 micButton.addEventListener("click", function() {
-    if (mediaRecorder && mediaRecorder.state === "recording") {
-        stopRecording();
-    } else {
-        startRecording();
-    }
+    if (mediaRecorder && mediaRecorder.state === "recording") stopRecording();
+    else startRecording();
 });
-
-
-// ==========================================
-// 6. SAVE RECORDING TO LARAVEL
-// ==========================================
 
 saveButton.addEventListener("click", async function() {
     if (!recordedBlob) {
-        alert("Please record your voice or video first.");
+        alert("Please record your voice first.");
         return;
     }
 
     saveButton.disabled = true;
     saveButton.textContent = "SAVING...";
 
-    const formData = new FormData();
+    const ext = recordedBlob.type.includes("mp4") ? "mp4"
+        : recordedBlob.type.includes("ogg") ? "ogg"
+        : recordedBlob.type.includes("mpeg") ? "mp3"
+        : recordedBlob.type.includes("wav") ? "wav"
+        : "webm";
 
-    const extension = recordedBlob.type.includes("mp4")
-        ? "mp4"
-        : recordedBlob.type.includes("ogg")
-            ? "ogg"
-            : recordedBlob.type.includes("mpeg")
-                ? "mp3"
-                : recordedBlob.type.includes("wav")
-                    ? "wav"
-                    : "webm";
-
-    formData.append("audio", recordedBlob, (mediaKind === "video" ? "parent-video." : "parent-voice.") + extension);
-    formData.append("voice_type", selectedVoiceType);
-    formData.append("media_kind", mediaKind);
+    const fd = new FormData();
+    fd.append("card_key", selectedCard.key);
+    fd.append("media_kind", mediaKind);
+    fd.append("audio", recordedBlob, "parent-" + selectedCard.key + "." + ext);
 
     try {
-        const response = await fetch("{{ route('parent.record-voice.upload') }}", {
+        const res = await fetch("{{ route('parent.record-voice.upload') }}", {
             method: "POST",
             headers: {
                 "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content,
                 "Accept": "application/json"
             },
-            body: formData
+            body: fd
         });
+        const result = await res.json();
 
-        const result = await response.json();
+        if (res.ok && result.success) {
+            CARD_VOICES[selectedCard.key] = {
+                url: result.file_path,
+                is_video: result.media_kind === "video"
+            };
 
-        if (response.ok && result.success) {
+            const badge = document.getElementById("badge-" + selectedCard.key);
+            if (badge) {
+                badge.textContent = "🎙️ Parent";
+                badge.classList.remove("system");
+                badge.classList.add("saved");
+            }
+
+            updateSavedCounter();
+            refreshSelectedCardUI();
+            document.getElementById("successModalMsg").textContent =
+                'Saved for "' + selectedCard.word + '"! Child Mode will now play your voice for this card.';
             successModal.style.display = "flex";
         } else {
             alert(result.message || "Unable to save recording.");
             saveButton.disabled = false;
-            saveButton.textContent = "▣ SAVE";
+            saveButton.textContent = "💾 SAVE & SYNC TO CHILD MODE";
         }
-    } catch (error) {
+    } catch (err) {
+        console.error(err);
         alert("Unable to save recording. Please try again.");
-        console.error(error);
         saveButton.disabled = false;
-        saveButton.textContent = "▣ SAVE";
+        saveButton.textContent = "💾 SAVE & SYNC TO CHILD MODE";
     }
 });
 
+deleteCardBtn.addEventListener("click", async function() {
+    if (!confirm('Remove your recorded voice for "' + selectedCard.word + '" and switch back to System voice?')) {
+        return;
+    }
 
-// ==========================================
-// 7. SUCCESS POPUP
-// ==========================================
+    try {
+        const res = await fetch("{{ route('parent.record-voice.delete') }}", {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content,
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({ card_key: selectedCard.key })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+            delete CARD_VOICES[selectedCard.key];
+            const badge = document.getElementById("badge-" + selectedCard.key);
+            if (badge) {
+                badge.textContent = "🔊 System";
+                badge.classList.remove("saved");
+                badge.classList.add("system");
+            }
+            updateSavedCounter();
+            refreshSelectedCardUI();
+        }
+    } catch (err) {
+        console.error(err);
+    }
+});
 
 function closeSuccessModal() {
-
     successModal.style.display = "none";
-
-    window.location.reload();
-
 }
 
+refreshSelectedCardUI();
 </script>
-
-</body>
-</html>
+@endpush

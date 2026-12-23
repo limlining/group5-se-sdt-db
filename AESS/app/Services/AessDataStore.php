@@ -39,6 +39,63 @@ class AessDataStore
     // 1. M-CHAT-R QUESTIONS (MySQL table: `screening_questions`)
     // =========================================================================
 
+    public static function mchatRiskAnswerForQuestion(int $questionNumber): string
+    {
+        // Official M-CHAT-R auto-scoring rules: Q2, Q5, Q12 are reverse-scored (YES = risk)
+        return in_array($questionNumber, [2, 5, 12], true) ? 'YES' : 'NO';
+    }
+
+    public static function calculateMchatRScore(array $answers, ?array $questions = null): array
+    {
+        $questions = $questions ?? self::getQuestions();
+        $score = 0;
+        $cleanAnswers = [];
+        $perQuestion = [];
+
+        foreach ($questions as $q) {
+            $num = (int) ($q['number'] ?? 0);
+            if ($num <= 0) {
+                continue;
+            }
+            $ans = strtoupper((string) ($answers[$num] ?? 'NO'));
+            $ans = in_array($ans, ['YES', 'NO'], true) ? $ans : 'NO';
+            $cleanAnswers[$num] = $ans;
+
+            $riskAns = self::mchatRiskAnswerForQuestion($num);
+            $isRisk = ($ans === $riskAns);
+            if ($isRisk) {
+                $score++;
+            }
+
+            $perQuestion[$num] = [
+                'answer' => $ans,
+                'risk_answer' => $riskAns,
+                'is_risk' => $isRisk,
+                'points' => $isRisk ? 1 : 0,
+            ];
+        }
+
+        if ($score <= 2) {
+            $riskLevel = 'Low';
+            $recommendation = 'Low risk. Continue routine developmental monitoring and re-screen at the next checkup if needed.';
+        } elseif ($score <= 7) {
+            $riskLevel = 'Moderate';
+            $recommendation = 'Re-screen in 6 months. Monitor social interaction and communication, and consult a specialist for follow-up evaluation.';
+        } else {
+            $riskLevel = 'High';
+            $recommendation = 'High risk detected. Immediate diagnostic evaluation and early intervention support are strongly recommended.';
+        }
+
+        return [
+            'score' => $score,
+            'total_questions' => count($perQuestion),
+            'risk_level' => $riskLevel,
+            'recommendation' => $recommendation,
+            'answers' => $cleanAnswers,
+            'per_question' => $perQuestion,
+        ];
+    }
+
     public static function getQuestions(): array
     {
         $rows = DB::table('screening_questions')
@@ -244,7 +301,7 @@ class AessDataStore
                     continue;
                 }
                 $ansClean = strtoupper((string) $ans) === 'YES' ? 'YES' : 'NO';
-                $isRisk = ($ansClean === strtoupper($q->risk_answer)) ? 1 : 0;
+                $isRisk = ($ansClean === self::mchatRiskAnswerForQuestion((int) $q->question_number)) ? 1 : 0;
 
                 DB::table('screening_answers')->insert([
                     'screening_id' => $screeningId,
@@ -265,8 +322,106 @@ class AessDataStore
             ->update(['referred' => 1]);
     }
 
+    public static function deleteScreenings(array $reportIds): int
+    {
+        $ids = array_values(array_unique(array_filter(array_map('strval', $reportIds))));
+        if (empty($ids)) {
+            return 0;
+        }
+
+        return DB::transaction(function () use ($ids) {
+            $screeningIds = DB::table('screenings')
+                ->whereIn('report_id', $ids)
+                ->pluck('screening_id')
+                ->all();
+
+            if (empty($screeningIds)) {
+                return 0;
+            }
+
+            DB::table('screening_answers')->whereIn('screening_id', $screeningIds)->delete();
+            return DB::table('screenings')->whereIn('screening_id', $screeningIds)->delete();
+        });
+    }
+
     // =========================================================================
-    // 3. CHILD CUSTOMIZATION (MySQL table: `child_customizations`)
+    // 3. MULTI-CHILD ACTIVE SELECTION (Same parent, multiple children cleanly)
+    // =========================================================================
+
+    public static function getChildrenForUser(int $userId): array
+    {
+        if ($userId <= 0) {
+            return [];
+        }
+
+        return DB::table('children')
+            ->where('user_id', $userId)
+            ->orderBy('child_id')
+            ->get()
+            ->all();
+    }
+
+    public static function getActiveChild(int $userId): ?object
+    {
+        if ($userId <= 0) {
+            return null;
+        }
+
+        $activeId = (int) session('active_child_id', 0);
+        if ($activeId > 0) {
+            $child = DB::table('children')
+                ->where('user_id', $userId)
+                ->where('child_id', $activeId)
+                ->first();
+            if ($child) {
+                return $child;
+            }
+        }
+
+        $fallback = DB::table('children')
+            ->where('user_id', $userId)
+            ->orderByDesc('child_id')
+            ->first();
+
+        if ($fallback) {
+            session(['active_child_id' => (int) $fallback->child_id]);
+        } else {
+            session()->forget('active_child_id');
+        }
+
+        return $fallback;
+    }
+
+    public static function setActiveChild(int $userId, int $childId): ?object
+    {
+        $child = DB::table('children')
+            ->where('user_id', $userId)
+            ->where('child_id', $childId)
+            ->first();
+
+        if (!$child) {
+            return null;
+        }
+
+        session(['active_child_id' => (int) $child->child_id]);
+
+        $favMap = [
+            'Apple' => 'apple',
+            'Puzzle' => 'puzzle',
+            'Pets' => 'pet',
+            'Cars' => 'car',
+        ];
+        if (!empty($child->favourite_item) && isset($favMap[$child->favourite_item])) {
+            $custom = self::getChildCustomization($userId);
+            $custom['avatar'] = $favMap[$child->favourite_item];
+            self::saveChildCustomization($userId, $custom);
+        }
+
+        return $child;
+    }
+
+    // =========================================================================
+    // 4. CHILD CUSTOMIZATION (MySQL table: `child_customizations`)
     // =========================================================================
 
     public static function hasChildCustomization(int $userId): bool
@@ -425,7 +580,252 @@ class AessDataStore
     }
 
     // =========================================================================
-    // 6. COMMUNICATION LOG (Safe local log; avoids legacy `child` FK mismatch)
+    // 6. THERAPIST APPOINTMENTS (MySQL table: `therapist_appointments`)
+    // =========================================================================
+
+    private static bool $appointmentsTableReady = false;
+
+    public static function ensureTherapistAppointmentsTable(): void
+    {
+        if (self::$appointmentsTableReady) {
+            return;
+        }
+
+        try {
+            DB::statement("
+                CREATE TABLE IF NOT EXISTS `therapist_appointments` (
+                  `appointment_id` int UNSIGNED NOT NULL AUTO_INCREMENT,
+                  `booking_code` varchar(40) NOT NULL,
+                  `user_id` int UNSIGNED NOT NULL,
+                  `child_id` int UNSIGNED DEFAULT NULL,
+                  `report_id` varchar(50) DEFAULT NULL,
+                  `therapist_name` varchar(150) NOT NULL,
+                  `therapist_specialty` varchar(120) NOT NULL,
+                  `clinic_name` varchar(200) NOT NULL,
+                  `clinic_address` varchar(300) DEFAULT NULL,
+                  `therapist_email` varchar(255) DEFAULT NULL,
+                  `therapist_phone` varchar(50) DEFAULT NULL,
+                  `appointment_date` date NOT NULL,
+                  `appointment_time` time NOT NULL,
+                  `appointment_mode` enum('In-Person','Online') NOT NULL DEFAULT 'In-Person',
+                  `status` enum('Scheduled','Completed','Cancelled') NOT NULL DEFAULT 'Scheduled',
+                  `notes` text,
+                  `email_sent` tinyint(1) NOT NULL DEFAULT 0,
+                  `email_sent_at` timestamp NULL DEFAULT NULL,
+                  `created_by` varchar(80) NOT NULL DEFAULT 'admin',
+                  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+                  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                  PRIMARY KEY (`appointment_id`),
+                  UNIQUE KEY `uq_booking_code` (`booking_code`),
+                  KEY `idx_appointments_user` (`user_id`),
+                  KEY `idx_appointments_child` (`child_id`),
+                  KEY `idx_appointments_date` (`appointment_date`),
+                  CONSTRAINT `fk_appointments_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE,
+                  CONSTRAINT `fk_appointments_child` FOREIGN KEY (`child_id`) REFERENCES `children` (`child_id`) ON DELETE SET NULL
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+            ");
+            self::$appointmentsTableReady = true;
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
+    private static function baseAppointmentQuery()
+    {
+        self::ensureTherapistAppointmentsTable();
+
+        return DB::table('therapist_appointments')
+            ->leftJoin('users', 'therapist_appointments.user_id', '=', 'users.user_id')
+            ->leftJoin('children', 'therapist_appointments.child_id', '=', 'children.child_id')
+            ->leftJoin('parent_profiles', 'therapist_appointments.user_id', '=', 'parent_profiles.user_id')
+            ->select([
+                'therapist_appointments.*',
+                'users.full_name as parent_name',
+                'users.email as parent_email',
+                'children.child_name',
+                'children.mykad',
+                'parent_profiles.profile_data',
+            ]);
+    }
+
+    private static function hydrateAppointmentRow(object $row): array
+    {
+        $parentPhone = '-';
+        if (!empty($row->profile_data)) {
+            $decoded = json_decode($row->profile_data, true);
+            if (is_array($decoded)) {
+                $parentPhone = ($decoded['mobile_phone'] ?? '') ?: (($decoded['home_phone'] ?? '') ?: '-');
+            }
+        }
+
+        return [
+            'appointment_id' => (int) $row->appointment_id,
+            'booking_code' => $row->booking_code,
+            'user_id' => (int) $row->user_id,
+            'child_id' => $row->child_id ? (int) $row->child_id : 0,
+            'report_id' => $row->report_id ?? '',
+            'parent_name' => $row->parent_name ?? 'Parent',
+            'parent_email' => $row->parent_email ?? '',
+            'parent_phone' => $parentPhone,
+            'child_name' => $row->child_name ?? (($row->parent_name ?? 'Parent') . "'s Child"),
+            'therapist_name' => $row->therapist_name,
+            'therapist_specialty' => $row->therapist_specialty,
+            'clinic_name' => $row->clinic_name,
+            'clinic_address' => $row->clinic_address ?? '',
+            'therapist_email' => $row->therapist_email ?? '',
+            'therapist_phone' => $row->therapist_phone ?? '',
+            'appointment_date' => $row->appointment_date,
+            'appointment_time' => substr((string) $row->appointment_time, 0, 5),
+            'appointment_mode' => $row->appointment_mode ?? 'In-Person',
+            'status' => $row->status ?? 'Scheduled',
+            'notes' => $row->notes ?? '',
+            'email_sent' => (bool) $row->email_sent,
+            'email_sent_at' => $row->email_sent_at,
+            'created_by' => $row->created_by ?? 'admin',
+            'created_at' => $row->created_at,
+        ];
+    }
+
+    public static function getTherapistAppointments(): array
+    {
+        $rows = self::baseAppointmentQuery()
+            ->orderByDesc('therapist_appointments.appointment_date')
+            ->orderByDesc('therapist_appointments.appointment_id')
+            ->get();
+
+        return $rows->map(fn ($r) => self::hydrateAppointmentRow($r))->all();
+    }
+
+    public static function getTherapistAppointmentsForUser(int $userId): array
+    {
+        if ($userId <= 0) {
+            return [];
+        }
+
+        $rows = self::baseAppointmentQuery()
+            ->where('therapist_appointments.user_id', $userId)
+            ->orderByDesc('therapist_appointments.appointment_date')
+            ->orderByDesc('therapist_appointments.appointment_id')
+            ->get();
+
+        return $rows->map(fn ($r) => self::hydrateAppointmentRow($r))->all();
+    }
+
+    public static function findTherapistAppointment(int $appointmentId): ?array
+    {
+        $row = self::baseAppointmentQuery()
+            ->where('therapist_appointments.appointment_id', $appointmentId)
+            ->first();
+
+        return $row ? self::hydrateAppointmentRow($row) : null;
+    }
+
+    public static function createTherapistAppointment(array $data): array
+    {
+        self::ensureTherapistAppointmentsTable();
+
+        $bookingCode = 'APT-' . now()->format('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 4));
+        $timeFormatted = strlen((string) $data['appointment_time']) === 5
+            ? $data['appointment_time'] . ':00'
+            : $data['appointment_time'];
+
+        $id = DB::table('therapist_appointments')->insertGetId([
+            'booking_code' => $bookingCode,
+            'user_id' => (int) $data['user_id'],
+            'child_id' => !empty($data['child_id']) ? (int) $data['child_id'] : null,
+            'report_id' => !empty($data['report_id']) ? (string) $data['report_id'] : null,
+            'therapist_name' => trim((string) $data['therapist_name']),
+            'therapist_specialty' => trim((string) $data['therapist_specialty']),
+            'clinic_name' => trim((string) $data['clinic_name']),
+            'clinic_address' => trim((string) ($data['clinic_address'] ?? '')) ?: null,
+            'therapist_email' => trim((string) ($data['therapist_email'] ?? '')) ?: null,
+            'therapist_phone' => trim((string) ($data['therapist_phone'] ?? '')) ?: null,
+            'appointment_date' => $data['appointment_date'],
+            'appointment_time' => $timeFormatted,
+            'appointment_mode' => $data['appointment_mode'] ?? 'In-Person',
+            'status' => 'Scheduled',
+            'notes' => trim((string) ($data['notes'] ?? '')) ?: null,
+            'email_sent' => 0,
+            'created_by' => (string) ($data['created_by'] ?? 'admin'),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return self::findTherapistAppointment($id);
+    }
+
+    public static function markAppointmentEmailSent(int $appointmentId): void
+    {
+        self::ensureTherapistAppointmentsTable();
+        DB::table('therapist_appointments')
+            ->where('appointment_id', $appointmentId)
+            ->update([
+                'email_sent' => 1,
+                'email_sent_at' => now(),
+                'updated_at' => now(),
+            ]);
+    }
+
+    public static function updateAppointmentStatus(int $appointmentId, string $status): void
+    {
+        self::ensureTherapistAppointmentsTable();
+        DB::table('therapist_appointments')
+            ->where('appointment_id', $appointmentId)
+            ->update([
+                'status' => $status,
+                'updated_at' => now(),
+            ]);
+    }
+
+    public static function deleteTherapistAppointments(array $appointmentIds): int
+    {
+        self::ensureTherapistAppointmentsTable();
+        $ids = array_values(array_unique(array_filter(array_map('intval', $appointmentIds), fn ($v) => $v > 0)));
+        if (empty($ids)) {
+            return 0;
+        }
+
+        return DB::table('therapist_appointments')
+            ->whereIn('appointment_id', $ids)
+            ->delete();
+    }
+
+    public static function deleteParentAccounts(array $userIds): int
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $userIds), fn ($v) => $v > 0)));
+        if (empty($ids)) {
+            return 0;
+        }
+
+        self::ensureTherapistAppointmentsTable();
+
+        return DB::transaction(function () use ($ids) {
+            $screeningIds = DB::table('screenings')
+                ->whereIn('user_id', $ids)
+                ->pluck('screening_id')
+                ->all();
+
+            if (!empty($screeningIds)) {
+                DB::table('screening_answers')->whereIn('screening_id', $screeningIds)->delete();
+            }
+
+            DB::table('screenings')->whereIn('user_id', $ids)->delete();
+            DB::table('therapist_appointments')->whereIn('user_id', $ids)->delete();
+            DB::table('reminders')->whereIn('user_id', $ids)->delete();
+            DB::table('reminder_settings')->whereIn('user_id', $ids)->delete();
+            DB::table('child_card_voices')->whereIn('user_id', $ids)->delete();
+            DB::table('child_customizations')->whereIn('user_id', $ids)->delete();
+            DB::table('parent_voice_records')->whereIn('user_id', $ids)->delete();
+            DB::table('password_resets')->whereIn('user_id', $ids)->delete();
+            DB::table('parent_profiles')->whereIn('user_id', $ids)->delete();
+            DB::table('children')->whereIn('user_id', $ids)->delete();
+
+            return DB::table('users')->whereIn('user_id', $ids)->delete();
+        });
+    }
+
+    // =========================================================================
+    // 7. COMMUNICATION LOG (Safe local log; avoids legacy `child` FK mismatch)
     // =========================================================================
 
     public static function appendCommunicationLog(int $userId, ?int $childId, string $category, string $label): void

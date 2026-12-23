@@ -15,23 +15,26 @@ class ParentScreeningController extends Controller
     public function intro()
     {
         $user = Auth::user();
-        $child = DB::table('children')
-            ->where('user_id', $user->user_id)
-            ->orderByDesc('child_id')
-            ->first();
+        $userId = (int) $user->user_id;
+        $child = AessDataStore::getActiveChild($userId);
+        $children = AessDataStore::getChildrenForUser($userId);
 
         // STRICT PRIVACY: Parent ONLY sees their own screening reports (never other users)
-        $myReports = AessDataStore::getScreeningsForUser((int) $user->user_id);
+        $myReports = AessDataStore::getScreeningsForUser($userId);
 
         return view('parent.screening-intro', [
             'child' => $child,
+            'children' => $children,
             'myReports' => $myReports,
         ]);
     }
 
     public function questions()
     {
+        $child = AessDataStore::getActiveChild((int) Auth::id());
+
         return view('parent.screening-questions', [
+            'child' => $child,
             'questions' => AessDataStore::getQuestions(),
         ]);
     }
@@ -47,35 +50,15 @@ class ParentScreeningController extends Controller
                 ->withInput();
         }
 
-        $score = 0;
-        $cleanAnswers = [];
-        foreach ($questions as $q) {
-            $num = $q['number'];
-            $ans = strtoupper((string) ($answers[$num] ?? 'NO'));
-            $ans = in_array($ans, ['YES', 'NO'], true) ? $ans : 'NO';
-            $cleanAnswers[$num] = $ans;
-
-            if ($ans === strtoupper($q['risk_answer'] ?? 'NO')) {
-                $score++;
-            }
-        }
-
-        if ($score <= 2) {
-            $riskLevel = 'Low';
-            $recommendation = 'Low risk. Continue routine developmental monitoring and re-screen at the next checkup if needed.';
-        } elseif ($score <= 7) {
-            $riskLevel = 'Moderate';
-            $recommendation = 'Re-screen in 6 months. Monitor social interaction and communication, and consult a specialist for follow-up evaluation.';
-        } else {
-            $riskLevel = 'High';
-            $recommendation = 'High risk detected. Immediate diagnostic evaluation and early intervention support are strongly recommended.';
-        }
+        // Official M-CHAT-R auto-calculation strictly based on parent's YES/NO answers
+        $calc = AessDataStore::calculateMchatRScore($answers, $questions);
+        $score = $calc['score'];
+        $cleanAnswers = $calc['answers'];
+        $riskLevel = $calc['risk_level'];
+        $recommendation = $calc['recommendation'];
 
         $user = Auth::user();
-        $child = DB::table('children')
-            ->where('user_id', $user->user_id)
-            ->orderByDesc('child_id')
-            ->first();
+        $child = AessDataStore::getActiveChild((int) $user->user_id);
 
         $parentProfileJson = DB::table('parent_profiles')
             ->where('user_id', $user->user_id)

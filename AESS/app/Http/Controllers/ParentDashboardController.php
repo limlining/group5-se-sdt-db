@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\AessDataStore;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -9,26 +10,22 @@ class ParentDashboardController extends Controller
 {
     public function index()
     {
-        // Get logged-in parent
         $user = Auth::user();
+        $userId = (int) $user->user_id;
 
-        // Get latest child profile
-        $child = DB::table('children')
-            ->where('user_id', $user->user_id)
-            ->orderByDesc('child_id')
-            ->first(['child_id', 'child_name', 'photo']);
+        $children = AessDataStore::getChildrenForUser($userId);
+        $child = AessDataStore::getActiveChild($userId);
 
-        // Get parent profile completion
         $parentProfile = DB::table('parent_profiles')
-            ->where('user_id', $user->user_id)
+            ->where('user_id', $userId)
             ->value('profile_data');
 
         $hasParentProfile = !empty($parentProfile);
 
-        // Display Parent Dashboard
         return view('parent.dashboard', [
             'userName' => $user->full_name ?? 'Parent',
             'child' => $child,
+            'children' => $children,
             'hasParentProfile' => $hasParentProfile,
         ]);
     }

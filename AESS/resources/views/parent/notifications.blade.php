@@ -38,6 +38,39 @@
         <div class="aess-alert aess-alert-success">{{ session('success') }}</div>
     @endif
 
+    @if (!empty($appointments))
+        <div class="notif-section-title">🩺 THERAPIST APPOINTMENTS (BOOKED BY NGO)</div>
+
+        @foreach ($appointments as $apt)
+            @php
+                $stBg = $apt['status'] === 'Completed' ? '#ddf8e4' : ($apt['status'] === 'Cancelled' ? '#ffe1e1' : '#e8e6ff');
+                $stColor = $apt['status'] === 'Completed' ? '#1b7a3d' : ($apt['status'] === 'Cancelled' ? '#c92a2a' : '#4337c8');
+                $timePretty = \Carbon\Carbon::createFromFormat('H:i', $apt['appointment_time'])->format('h:i A');
+            @endphp
+            <div class="notif-card" style="border-left: 4px solid {{ $stColor }}; align-items:flex-start;">
+                <div class="notif-left" style="align-items:flex-start;">
+                    <span class="notif-dot dot-blue" style="margin-top:4px;"></span>
+                    <div>
+                        <h3 style="margin-bottom:6px;">{{ $apt['therapist_name'] }} · <span style="color:#5b4ef5; font-weight:700;">{{ $apt['therapist_specialty'] }}</span></h3>
+                        <p style="color:#333; margin-bottom:4px;">
+                            <strong>Child:</strong> {{ $apt['child_name'] }} ·
+                            <strong>Date &amp; Time:</strong> {{ \Carbon\Carbon::parse($apt['appointment_date'])->format('d M Y') }} at {{ $timePretty }} ({{ $apt['appointment_mode'] }})
+                        </p>
+                        <p style="margin-bottom:4px;">
+                            <strong>Clinic:</strong> {{ $apt['clinic_name'] }}@if($apt['clinic_address']) — {{ $apt['clinic_address'] }}@endif
+                            @if($apt['therapist_phone']) · Tel: {{ $apt['therapist_phone'] }}@endif
+                        </p>
+                        @if ($apt['notes'])
+                            <p style="margin-top:4px; color:#4f5460;"><strong>NGO Notes:</strong> {{ $apt['notes'] }}</p>
+                        @endif
+                        <p style="font-size:12px; color:#8a8b9a; margin-top:4px;">Ref: {{ $apt['booking_code'] }} · Synced to {{ $apt['parent_email'] }}</p>
+                    </div>
+                </div>
+                <span class="risk-badge" style="background:{{ $stBg }}; color:{{ $stColor }}; flex-shrink:0;">{{ $apt['status'] }}</span>
+            </div>
+        @endforeach
+    @endif
+
     <div class="notif-section-title">📅 TODAY</div>
 
     @if (!$hasScreening && $settings['auto_remind_unfinished'])

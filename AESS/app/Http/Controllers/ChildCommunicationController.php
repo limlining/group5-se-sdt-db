@@ -26,11 +26,7 @@ class ChildCommunicationController extends Controller
     public function index()
     {
         $user = Auth::user();
-
-        $child = DB::table('children')
-            ->where('user_id', $user->user_id)
-            ->orderByDesc('child_id')
-            ->first();
+        $child = AessDataStore::getActiveChild((int) $user->user_id);
 
         if (!$child) {
             return redirect()
@@ -52,30 +48,15 @@ class ChildCommunicationController extends Controller
 
         $customization = AessDataStore::getChildCustomization((int) $user->user_id);
 
-        // If user hasn't manually customized avatar in Settings yet, follow Child Profile favourite_item
-        if (!AessDataStore::hasChildCustomization((int) $user->user_id)) {
-            $customization['avatar'] = $favMap[$favouriteItem] ?? 'apple';
-        }
+        // Always keep avatar automatically synchronized with Child Profile favourite_item
+        $customization['avatar'] = $favMap[$favouriteItem] ?? ($customization['avatar'] ?? 'apple');
 
-        // Load per-card parent voice recordings
+        // Load per-card parent voice recordings (shared 100% with /parent/record-voice)
         $rawCardVoices = AessDataStore::getCardVoices((int) $user->user_id);
         $cardVoices = [];
         foreach ($rawCardVoices as $key => $path) {
             if ($path && file_exists(public_path($path))) {
                 $cardVoices[$key] = asset($path);
-            }
-        }
-
-        // Load fallback level voice recordings from existing parent_voice_records table
-        $recordings = DB::table('parent_voice_records')
-            ->where('user_id', $user->user_id)
-            ->orderByDesc('created_at')
-            ->get();
-
-        $voiceByType = [];
-        foreach ($recordings as $rec) {
-            if (!isset($voiceByType[$rec->voice_type])) {
-                $voiceByType[$rec->voice_type] = asset($rec->file_path);
             }
         }
 
@@ -86,7 +67,6 @@ class ChildCommunicationController extends Controller
             'commLevel' => $commLevel,
             'customization' => $customization,
             'cardVoices' => $cardVoices,
-            'voiceByType' => $voiceByType,
         ]);
     }
 
@@ -98,10 +78,7 @@ class ChildCommunicationController extends Controller
         ]);
 
         $user = Auth::user();
-        $child = DB::table('children')
-            ->where('user_id', $user->user_id)
-            ->orderByDesc('child_id')
-            ->first(['child_id']);
+        $child = AessDataStore::getActiveChild((int) $user->user_id);
 
         AessDataStore::appendCommunicationLog(
             (int) $user->user_id,
@@ -121,13 +98,34 @@ class ChildCommunicationController extends Controller
             'music_volume' => ['required', 'integer', 'min:0', 'max:100'],
         ]);
 
-        AessDataStore::saveChildCustomization((int) Auth::id(), [
+        $userId = (int) Auth::id();
+
+        AessDataStore::saveChildCustomization($userId, [
             'avatar' => $validated['avatar'],
             'voice_volume' => (int) $validated['voice_volume'],
             'music_volume' => (int) $validated['music_volume'],
         ]);
 
-        return response()->json(['success' => true]);
+        // Also sync favourite_item on the latest child profile so both sides always match
+        $reverseFavMap = [
+            'apple' => 'Apple',
+            'puzzle' => 'Puzzle',
+            'pet' => 'Pets',
+            'car' => 'Cars',
+        ];
+        if (isset($reverseFavMap[$validated['avatar']])) {
+            $activeChild = AessDataStore::getActiveChild($userId);
+            if ($activeChild) {
+                DB::table('children')
+                    ->where('child_id', $activeChild->child_id)
+                    ->update(['favourite_item' => $reverseFavMap[$validated['avatar']]]);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'favourite_item' => $reverseFavMap[$validated['avatar']] ?? 'Apple',
+        ]);
     }
 
     public function recordCardVoice(Request $request)
@@ -168,10 +166,7 @@ class ChildCommunicationController extends Controller
 
         // Also log into existing parent_voice_records table cleanly
         try {
-            $child = DB::table('children')
-                ->where('user_id', $userId)
-                ->orderByDesc('child_id')
-                ->first(['communication_level']);
+            $child = AessDataStore::getActiveChild($userId);
 
             $level = $this->normalizeLevel($child->communication_level ?? 'Single Words');
             $enumVoiceType = $level === 'Single Words' ? 'Single Word' : $level;

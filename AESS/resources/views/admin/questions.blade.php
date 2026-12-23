@@ -41,6 +41,10 @@
         <div class="aess-alert aess-alert-success">{{ session('success') }}</div>
     @endif
 
+    <div style="background:#eef4ff; border:1px solid #cfe0ff; color:#1f3f82; border-radius:12px; padding:13px 18px; margin-bottom:18px; font-size:13px; line-height:1.55;">
+        ⚙️ <strong>Automatic M-CHAT-R Scoring Active:</strong> Right/wrong risk calculation is <strong>automatically computed</strong> from the parent's YES/NO answers (Q2, Q5, Q12 score +1 risk on <strong>YES</strong>; all other questions score +1 risk on <strong>NO</strong>. Total: 0–2 Low, 3–7 Moderate, 8–20 High). NGO only edits question wording here.
+    </div>
+
     @php
         $part1 = array_slice($questions, 0, 10);
         $part2 = array_slice($questions, 10);
@@ -61,7 +65,7 @@
                     <div class="aq-card-head">
                         <strong style="font-size:15px;">Question {{ $q['number'] }}</strong>
                         <div style="display:flex; gap:8px;">
-                            <button type="button" class="aess-icon-btn" onclick="openEditModal({{ $q['number'] }}, @js($q['text']), '{{ $q['risk_answer'] }}')">✏️</button>
+                            <button type="button" class="aess-icon-btn" onclick="openEditModal({{ $q['number'] }}, @js($q['text']))">✏️</button>
                             <form method="POST" action="{{ route('admin.questions.delete', ['number' => $q['number']]) }}" style="margin:0;" onsubmit="return confirm('Delete Question {{ $q['number'] }}?');">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="aess-icon-btn">🗑️</button>
@@ -70,9 +74,9 @@
                     </div>
                     <p style="font-size:13.5px; line-height:1.55; margin:12px 0 0;">{{ $q['text'] }}</p>
                 </div>
-                <div class="aq-pill-row">
-                    <div class="aq-pill {{ $q['risk_answer'] === 'YES' ? 'risk-ans' : '' }}">YES</div>
-                    <div class="aq-pill {{ $q['risk_answer'] === 'NO' ? 'risk-ans' : '' }}">NO</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:#f8f8fc; border-radius:10px; padding:9px 12px; font-size:12px; color:#55586b;">
+                    <span>Parent Options: <strong>YES / NO</strong></span>
+                    <span style="color:#4b3fe0; font-weight:700;">Auto-score: {{ \App\Services\AessDataStore::mchatRiskAnswerForQuestion($q['number']) }} = +1 Risk</span>
                 </div>
             </div>
         @endforeach
@@ -85,7 +89,7 @@
                     <div class="aq-card-head">
                         <strong style="font-size:15px;">Question {{ $q['number'] }}</strong>
                         <div style="display:flex; gap:8px;">
-                            <button type="button" class="aess-icon-btn" onclick="openEditModal({{ $q['number'] }}, @js($q['text']), '{{ $q['risk_answer'] }}')">✏️</button>
+                            <button type="button" class="aess-icon-btn" onclick="openEditModal({{ $q['number'] }}, @js($q['text']))">✏️</button>
                             <form method="POST" action="{{ route('admin.questions.delete', ['number' => $q['number']]) }}" style="margin:0;" onsubmit="return confirm('Delete Question {{ $q['number'] }}?');">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="aess-icon-btn">🗑️</button>
@@ -94,9 +98,9 @@
                     </div>
                     <p style="font-size:13.5px; line-height:1.55; margin:12px 0 0;">{{ $q['text'] }}</p>
                 </div>
-                <div class="aq-pill-row">
-                    <div class="aq-pill {{ $q['risk_answer'] === 'YES' ? 'risk-ans' : '' }}">YES</div>
-                    <div class="aq-pill {{ $q['risk_answer'] === 'NO' ? 'risk-ans' : '' }}">NO</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:#f8f8fc; border-radius:10px; padding:9px 12px; font-size:12px; color:#55586b;">
+                    <span>Parent Options: <strong>YES / NO</strong></span>
+                    <span style="color:#4b3fe0; font-weight:700;">Auto-score: {{ \App\Services\AessDataStore::mchatRiskAnswerForQuestion($q['number']) }} = +1 Risk</span>
                 </div>
             </div>
         @endforeach
@@ -112,12 +116,8 @@
             <form method="POST" id="editModalForm">
                 @csrf
                 <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Question Text</label>
-                <textarea name="text" id="editQuestionText" rows="4" required style="width:100%; padding:12px; border:1px solid #dcdbe4; border-radius:10px; font-family:inherit; font-size:14px; margin-bottom:16px;"></textarea>
-                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Risk-Indicating Answer</label>
-                <select name="risk_answer" id="editRiskAnswer" style="width:100%; padding:11px; border:1px solid #dcdbe4; border-radius:10px; margin-bottom:20px;">
-                    <option value="NO">NO (Standard M-CHAT-R item)</option>
-                    <option value="YES">YES (Reverse-scored item)</option>
-                </select>
+                <textarea name="text" id="editQuestionText" rows="4" required style="width:100%; padding:12px; border:1px solid #dcdbe4; border-radius:10px; font-family:inherit; font-size:14px; margin-bottom:14px;"></textarea>
+                <p style="font-size:12px; color:#6b6d7c; margin:0 0 18px;">Note: Scoring is calculated automatically using official M-CHAT-R rules based on parent YES/NO responses.</p>
                 <div style="display:flex; justify-content:flex-end; gap:10px;">
                     <button type="button" class="aess-btn aess-btn-white" onclick="closeEditModal()">Cancel</button>
                     <button type="submit" class="aess-btn aess-btn-primary">Save Changes</button>
@@ -138,10 +138,9 @@
         nextBtn.textContent = n === 1 ? 'NEXT' : '← PREV';
         nextBtn.onclick = () => switchAqTab(n === 1 ? 2 : 1);
     }
-    function openEditModal(num, text, riskAns) {
+    function openEditModal(num, text) {
         document.getElementById('editModalTitle').textContent = 'Edit Question ' + num;
         document.getElementById('editQuestionText').value = text;
-        document.getElementById('editRiskAnswer').value = riskAns;
         document.getElementById('editModalForm').action = "{{ url('/admin/questions') }}/" + num;
         document.getElementById('editModal').classList.add('open');
     }

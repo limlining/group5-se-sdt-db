@@ -14,11 +14,13 @@ class ParentNotificationController extends Controller
         $settings = AessDataStore::getReminderSettings($userId);
         $reminders = AessDataStore::getReminders($userId);
         $myScreenings = AessDataStore::getScreeningsForUser($userId);
+        $appointments = AessDataStore::getTherapistAppointmentsForUser($userId);
 
         return view('parent.notifications', [
             'settings' => $settings,
             'reminders' => $reminders,
             'hasScreening' => !empty($myScreenings),
+            'appointments' => $appointments,
         ]);
     }
 

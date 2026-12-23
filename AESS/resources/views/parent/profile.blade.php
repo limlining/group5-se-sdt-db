@@ -1,98 +1,15 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BPPOKU Profile | AESS</title>
+@extends('layouts.parent-screening')
 
+@section('title', 'BPPOKU Profile | AESS')
+@section('main_bg', 'bg-aqua')
+
+@push('styles')
     <style>
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #dcf8fc;
-            color: #333;
-        }
-
-        .profile-header {
-            height: 72px;
-            background: #fffdf2;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 30px;
-        }
-
-        .brand {
-            font-size: 13px;
-            font-weight: bold;
-            line-height: 1.4;
-            color: #3c3030;
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 25px;
-            font-size: 13px;
-        }
-
-        .header-right a {
-            color: #7060a9;
-            text-decoration: none;
-        }
-
-        .profile-layout {
-            display: flex;
-            min-height: calc(100vh - 72px);
-        }
-
-        .sidebar {
-            width: 190px;
-            background: white;
-            padding: 30px 15px;
-            flex-shrink: 0;
-        }
-
-        .sidebar-title {
-            font-size: 10px;
-            letter-spacing: 1px;
-            color: #888;
-            margin-bottom: 25px;
-        }
-
-        .sidebar a {
-            display: block;
-            text-decoration: none;
-            color: #444;
-            font-size: 13px;
-            padding: 12px;
-            border-radius: 7px;
-            margin-bottom: 8px;
-        }
-
-        .sidebar a.active {
-            background: #f0eafb;
-            color: #7562a7;
-        }
-
-        .main {
-            flex: 1;
-            padding: 35px;
-            min-width: 0;
-        }
-
-        .breadcrumb {
-            font-size: 12px;
-            color: #777;
-            margin-bottom: 15px;
-        }
-
         .page-title {
             font-size: 26px;
-            margin: 0 0 25px;
+            font-weight: 800;
+            margin: 0 0 22px;
         }
 
         .profile-container {
@@ -305,44 +222,11 @@
             .option-grid { grid-template-columns: 1fr; }
         }
     </style>
-</head>
+@endpush
 
-<body>
-
-<header class="profile-header">
-    <div class="brand">
-        AUTISM EARLY SCREENING<br>
-        SUPPORT SYSTEM
-    </div>
-
-    <div class="header-right">
-        <span>Parent mode</span>
-        <a href="{{ url('/parent/home') }}">Switch mode</a>
-    </div>
-</header>
-
-<div class="profile-layout">
-
-    <aside class="sidebar">
-        <p class="sidebar-title">YOUR WORKSPACE</p>
-
-        <a href="{{ url('/parent/home') }}">⌂ &nbsp; Home</a>
-        <a href="{{ url('/parent/child-profile') }}">♙ &nbsp; Child Profile</a>
-        <a href="{{ url('/parent/profile') }}" class="active">♧ &nbsp; Profile</a>
-        <a href="{{ url('/parent/dashboard') }}">▤ &nbsp; Parent Dashboard</a>
-
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" style="display:block;width:100%;text-align:left;background:none;border:none;color:#444;font-size:13px;padding:12px;cursor:pointer;">
-                ↪ &nbsp; Log Out
-            </button>
-        </form>
-    </aside>
-
-    <main class="main">
-
-        <div class="breadcrumb">
-            Home &nbsp; / &nbsp; Profile &nbsp; / &nbsp; BPPOKU Information
+@section('content')
+        <div class="aess-breadcrumb">
+            <a href="{{ route('parent.dashboard') }}">Parent Dashboard</a> <span>/</span> <span>BPPOKU Profile</span>
         </div>
 
         <div class="profile-container">
@@ -772,9 +656,9 @@
 
             </form>
         </div>
-    </main>
-</div>
+@endsection
 
+@push('scripts')
 <script>
     let currentStep = 0;
 
@@ -822,6 +706,4 @@
 
     showStep(currentStep);
 </script>
-
-</body>
-</html>
+@endpush

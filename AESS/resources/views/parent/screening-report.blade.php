@@ -46,12 +46,24 @@
     </div>
 
     <section class="rep-answers">
-        <h2 style="font-size:16px; font-weight:800; margin:0 0 14px;">📝 M-CHAT-R Answers ({{ count($questions) }} Questions)</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+            <h2 style="font-size:16px; font-weight:800; margin:0;">📝 M-CHAT-R Answers ({{ count($questions) }} Questions)</h2>
+            <span style="font-size:12px; color:#6b6550; font-weight:600;">Auto-calculated from your YES / NO answers</span>
+        </div>
         @foreach ($questions as $q)
-            @php $ans = strtoupper($report['answers'][$q['number']] ?? 'NO'); @endphp
+            @php
+                $ans = strtoupper($report['answers'][$q['number']] ?? 'NO');
+                $riskAns = \App\Services\AessDataStore::mchatRiskAnswerForQuestion((int) $q['number']);
+                $isRisk = ($ans === $riskAns);
+            @endphp
             <div class="rep-answer-row">
                 <div><strong style="color:#777; margin-right:8px;">{{ $q['number'] }}.</strong>{{ $q['text'] }}</div>
-                <span style="font-size:18px; flex-shrink:0;">{{ $ans === 'YES' ? '✅' : '❌' }}</span>
+                <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                    <span style="font-size:12px; font-weight:800; padding:3px 9px; border-radius:8px; background:#fff; border:1px solid #e3dab2; color:#333;">{{ $ans }}</span>
+                    <span class="risk-badge {{ $isRisk ? 'risk-high' : 'risk-low' }}" style="font-size:11.5px;">
+                        {{ $isRisk ? '⚠ Risk (+1)' : '✓ Pass (0)' }}
+                    </span>
+                </div>
             </div>
         @endforeach
     </section>

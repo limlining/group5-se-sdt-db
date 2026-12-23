@@ -28,7 +28,12 @@
 @section('content')
     <div class="aess-breadcrumb"><a href="{{ route('parent.dashboard') }}">Home</a> <span>/</span> <a href="{{ route('parent.screening') }}">Screening</a></div>
     <h1 class="aess-page-title">Screening (M-CHAT-R)</h1>
-    <p class="aess-page-subtitle" style="margin-bottom:22px;">Question Interface ( {{ count($questions) }} questions )</p>
+    <p class="aess-page-subtitle" style="margin-bottom:22px;">
+        Question Interface ( {{ count($questions) }} questions )
+        @if (!empty($child))
+            · <strong>Child: {{ $child->child_name }}</strong>
+        @endif
+    </p>
 
     @if ($errors->any())
         <div class="aess-alert aess-alert-error">{{ $errors->first() }}</div>

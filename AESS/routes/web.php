@@ -83,8 +83,21 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/reports', [AdminDashboardController::class, 'reports'])->name('reports');
     Route::get('/reports/charts', [AdminDashboardController::class, 'charts'])->name('reports.charts');
     Route::get('/reports/export', [AdminDashboardController::class, 'exportCsv'])->name('reports.export');
+    Route::post('/reports/bulk-delete', [AdminDashboardController::class, 'bulkDeleteReports'])->name('reports.bulk-delete');
     Route::get('/reports/{reportId}', [AdminDashboardController::class, 'showReport'])->name('reports.show');
+    Route::delete('/reports/{reportId}', [AdminDashboardController::class, 'deleteReport'])->name('reports.delete');
     Route::post('/reports/{reportId}/email', [AdminDashboardController::class, 'contactParent'])->name('reports.email');
+    Route::get('/parents', [AdminDashboardController::class, 'parents'])->name('parents');
+    Route::post('/parents/bulk-delete', [AdminDashboardController::class, 'bulkDeleteParents'])->name('parents.bulk-delete');
+    Route::get('/parents/{userId}', [AdminDashboardController::class, 'showParent'])->name('parents.show');
+    Route::delete('/parents/{userId}', [AdminDashboardController::class, 'deleteParent'])->name('parents.delete');
+    Route::post('/parents/{userId}/email', [AdminDashboardController::class, 'contactParentByUser'])->name('parents.email');
+    Route::get('/appointments', [AdminDashboardController::class, 'appointments'])->name('appointments');
+    Route::post('/appointments', [AdminDashboardController::class, 'storeAppointment'])->name('appointments.store');
+    Route::post('/appointments/bulk-delete', [AdminDashboardController::class, 'bulkDeleteAppointments'])->name('appointments.bulk-delete');
+    Route::post('/appointments/{appointmentId}/status', [AdminDashboardController::class, 'updateAppointmentStatus'])->name('appointments.status');
+    Route::post('/appointments/{appointmentId}/resend', [AdminDashboardController::class, 'resendAppointmentEmail'])->name('appointments.resend');
+    Route::delete('/appointments/{appointmentId}', [AdminDashboardController::class, 'deleteAppointment'])->name('appointments.delete');
     Route::get('/high-risk', [AdminDashboardController::class, 'highRisk'])->name('high-risk');
     Route::get('/questions', [AdminDashboardController::class, 'questions'])->name('questions');
     Route::post('/questions/{number}', [AdminDashboardController::class, 'updateQuestion'])->name('questions.update');
@@ -108,12 +121,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/parent/home', [ParentHomeController::class, 'index'])
         ->name('parent.home');
 
-    // Child Profile
+    // Child Profile (Multi-Child Support: Add, Edit, Switch Active, Delete)
     Route::get('/parent/child-profile', [ChildProfileController::class, 'create'])
         ->name('parent.child-profile.create');
 
     Route::post('/parent/child-profile', [ChildProfileController::class, 'store'])
         ->name('parent.child-profile.store');
+
+    Route::post('/parent/active-child', [ChildProfileController::class, 'switchActive'])
+        ->name('parent.active-child.switch');
+
+    Route::delete('/parent/child-profile/{childId}', [ChildProfileController::class, 'destroy'])
+        ->name('parent.child-profile.delete');
 
     // Parent BPPOKU Profile
     Route::get('/parent/profile', [ParentProfileController::class, 'index'])
@@ -122,12 +141,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/parent/profile', [ParentProfileController::class, 'store'])
         ->name('parent.profile.store');
 
-    // Record Parent Voice
+    // Record Parent Voice (Synced with Child Communication Board)
     Route::get('/parent/record-voice', [RecordVoiceController::class, 'index'])
         ->name('parent.record-voice');
 
     Route::post('/parent/record-voice/upload', [RecordVoiceController::class, 'upload'])
         ->name('parent.record-voice.upload');
+
+    Route::delete('/parent/record-voice/delete', [RecordVoiceController::class, 'deleteCardVoice'])
+        ->name('parent.record-voice.delete');
 
 
     // ======================================
