@@ -76,6 +76,25 @@ body {
     text-align: center;
 }
 
+.admin-avatar-logo {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 6px 18px rgba(119, 133, 232, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.admin-avatar-logo svg {
+    width: 84px;
+    height: 84px;
+    display: block;
+}
+
 .login-card h1 {
     color: #111;
     font-size: 25px;

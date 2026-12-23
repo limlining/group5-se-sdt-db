@@ -32,6 +32,14 @@
 
             <div class="login-card">
 
+                <div class="admin-avatar-logo" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="32" cy="32" r="30" fill="#eef1ff" stroke="#7785e8" stroke-width="2.5"/>
+                        <circle cx="32" cy="24" r="10.5" fill="#7785e8"/>
+                        <path d="M14.5 51.5C16.8 42.6 23.4 37.5 32 37.5C40.6 37.5 47.2 42.6 49.5 51.5" fill="#7785e8"/>
+                    </svg>
+                </div>
+
                 <h1>Admin Login</h1>
 
                 <p class="subtitle">
