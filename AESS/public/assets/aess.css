@@ -1,0 +1,333 @@
+/* ==========================================================================
+   AESS — Desktop Figma Design System (Design #2: NGO, Screening & Child AAC)
+   ========================================================================== */
+
+:root {
+    --brand-maroon: #641212;
+    --primary: #5b4ef5;
+    --primary-hover: #493de0;
+    --primary-soft: #eeecfe;
+    --header-bg: #fffdf4;
+    --border-soft: #ece8df;
+    --text-dark: #1f1f24;
+    --text-muted: #767682;
+    --bg-lavender: #fbf8fe;
+    --bg-ngo: #e6f0ff;
+    --shadow-card: 0 2px 12px rgba(24, 24, 38, 0.04);
+    --shadow-soft: 0 4px 16px rgba(24, 24, 38, 0.06);
+    --radius-card: 16px;
+    --radius-btn: 10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    color: var(--text-dark);
+}
+
+a { color: inherit; }
+
+.aess-topbar {
+    height: 68px;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.aess-brand {
+    text-decoration: none;
+    color: var(--brand-maroon);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: 0.25px;
+    text-transform: uppercase;
+    display: inline-block;
+}
+
+.aess-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 13px;
+}
+
+.aess-mode-label { color: #8b8880; font-weight: 500; }
+
+.aess-switch-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.aess-icon-btn {
+    background: transparent;
+    border: none;
+    padding: 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #2b2b30;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.aess-icon-btn:hover { background: rgba(0, 0, 0, 0.05); }
+
+.aess-icon-btn svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.aess-mobile-menu-btn {
+    display: none;
+    background: transparent;
+    border: 1px solid #e2e0db;
+    border-radius: 8px;
+    padding: 6px 9px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.aess-shell {
+    display: flex;
+    min-height: calc(100vh - 68px);
+}
+
+.aess-sidebar {
+    width: 230px;
+    background: #ffffff;
+    border-right: 1px solid #ecebf2;
+    padding: 26px 16px 28px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.aess-sidebar-heading {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: #9393a0;
+    margin: 0 0 16px 12px;
+}
+
+.aess-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.aess-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #363640;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: background 0.15s, color 0.15s;
+}
+
+.aess-nav-link svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.aess-nav-link:hover { background: #f6f5fc; color: var(--primary); }
+
+.aess-nav-link.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.aess-sidebar-footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid #f1f0f5;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.aess-sidebar-footer a,
+.aess-sidebar-footer button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #3c3c44;
+    text-decoration: none;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.aess-sidebar-footer a:hover,
+.aess-sidebar-footer button:hover { background: #f5f5f8; }
+
+.aess-sidebar-footer .logout-btn { color: #8d8d99; margin-top: 4px; }
+.aess-sidebar-footer .logout-btn:hover { color: #d94141; background: #fff2f2; }
+
+.aess-main {
+    flex: 1;
+    min-width: 0;
+    padding: 32px 44px 56px;
+}
+
+.aess-main.bg-lavender { background: var(--bg-lavender); }
+.aess-main.bg-ngo { background: var(--bg-ngo); }
+.aess-main.bg-white { background: #ffffff; }
+
+.aess-content-wrap { max-width: 1120px; margin: 0 auto; }
+
+.aess-breadcrumb {
+    font-size: 12px;
+    color: #7a7a88;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.aess-breadcrumb a { text-decoration: none; color: #7a7a88; }
+.aess-breadcrumb a:hover { color: var(--primary); }
+
+.aess-page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.aess-page-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 0 0 6px;
+}
+
+.aess-page-subtitle { font-size: 14px; color: var(--text-muted); margin: 0; }
+
+.aess-card {
+    background: #ffffff;
+    border-radius: var(--radius-card);
+    border: 1px solid rgba(236, 235, 242, 0.85);
+    box-shadow: var(--shadow-card);
+    padding: 26px 28px;
+}
+
+.aess-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: var(--radius-btn);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.aess-btn-primary { background: var(--primary); color: #ffffff; }
+.aess-btn-primary:hover { background: var(--primary-hover); }
+
+.aess-btn-white { background: #ffffff; color: var(--text-dark); border-color: #e4e3ec; }
+.aess-btn-white:hover { background: #f9f9fc; }
+
+.aess-btn-back { background: #ffffff; color: var(--primary); border-color: #e4e3ec; padding: 9px 18px; font-size: 13px; }
+.aess-btn-sky { background: #b6f0ff; color: #1c2733; border: none; }
+.aess-btn-sky:hover { background: #9ee8fc; }
+
+.aess-alert {
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    margin-bottom: 18px;
+}
+
+.aess-alert-success { background: #e6f9ed; color: #1f6f3d; border: 1px solid #c3eed2; }
+.aess-alert-error { background: #ffecec; color: #b42323; border: 1px solid #f7c7c7; }
+
+.risk-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.risk-high { background: #ffe1e1; color: #c92a2a; }
+.risk-moderate { background: #fff2c6; color: #9e6b00; }
+.risk-low { background: #ddf8e4; color: #1b7a3d; }
+
+.aess-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.aess-table th {
+    text-align: left;
+    padding: 12px 14px;
+    background: #f1effe;
+    color: #5c5a70;
+    font-weight: 600;
+    font-size: 12.5px;
+}
+.aess-table th:first-child { border-radius: 8px 0 0 8px; }
+.aess-table th:last-child { border-radius: 0 8px 8px 0; }
+.aess-table td { padding: 14px; border-bottom: 1px solid #f0eff5; }
+.aess-table tbody tr:hover { background: #faf9ff; }
+
+@media print {
+    .aess-topbar, .aess-sidebar, .no-print { display: none !important; }
+    .aess-shell { display: block; }
+    .aess-main { padding: 0 !important; background: #fff !important; }
+}
+
+@media (max-width: 960px) {
+    .aess-topbar { padding: 0 18px; }
+    .aess-mobile-menu-btn { display: inline-flex; }
+    .aess-sidebar {
+        position: fixed;
+        top: 68px;
+        left: -260px;
+        bottom: 0;
+        width: 240px;
+        z-index: 60;
+        box-shadow: 4px 0 24px rgba(0,0,0,0.12);
+        transition: left 0.22s ease;
+    }
+    .aess-sidebar.open { left: 0; }
+    .aess-main { padding: 22px 18px 44px; }
+}

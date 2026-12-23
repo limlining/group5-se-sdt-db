@@ -22,7 +22,7 @@ class RecordVoiceController extends Controller
         return view('parent.record-voice', compact('recordings'));
     }
 
-    // Upload and save parent voice recording
+    // Upload and save parent voice or video recording
     public function upload(Request $request)
     {
         $request->validate([
@@ -30,21 +30,33 @@ class RecordVoiceController extends Controller
                 'required',
                 'in:Non-verbal,Single Word,Short Phrases'
             ],
+            'media_kind' => [
+                'nullable',
+                'in:audio,video'
+            ],
             'audio' => [
                 'required',
                 'file',
-                'max:20480',
-                'mimes:webm,ogg,mp4,mp3,wav'
+                'max:51200',
             ],
         ]);
 
         $userId = Auth::id();
 
         $audio = $request->file('audio');
+        $mediaKind = $request->input('media_kind', 'audio');
 
-        $extension = strtolower($audio->getClientOriginalExtension());
+        $extension = strtolower($audio->getClientOriginalExtension() ?: 'webm');
+        $allowedExt = ['webm', 'ogg', 'mp4', 'm4a', 'mp3', 'wav', 'mkv', 'mov'];
+        if (!in_array($extension, $allowedExt, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unsupported recording format (' . $extension . '). Please record again.',
+            ], 422);
+        }
 
-        $fileName = Str::random(32) . '.' . $extension;
+        $prefix = $mediaKind === 'video' ? 'vid-' : 'aud-';
+        $fileName = $prefix . Str::random(28) . '.' . $extension;
 
         $uploadDirectory = public_path('uploads/parent-voices');
 
@@ -65,7 +77,11 @@ class RecordVoiceController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Voice has been saved successfully.'
+            'file_path' => asset($filePath),
+            'media_kind' => $mediaKind,
+            'message' => $mediaKind === 'video'
+                ? 'Video & voice recording has been saved successfully.'
+                : 'Voice has been saved successfully.',
         ]);
     }
 }

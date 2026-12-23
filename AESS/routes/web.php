@@ -1,8 +1,8 @@
 
 <?php
 
-use App\Http\Controllers\ChildCommunicationController;
 use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ParentDashboardController;
 use App\Http\Controllers\ParentHomeController;
@@ -12,13 +12,27 @@ use App\Http\Controllers\SignUpController;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\AdminLoginController;
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\ParentScreeningController;
 use App\Http\Controllers\RecordVoiceController;
+use App\Http\Controllers\ChildCommunicationController;
+use App\Http\Controllers\ParentNotificationController;
+
+
+// ==========================================
 // Home Page
+// ==========================================
+
 Route::get('/', function () {
-    return view('/index');
+    return view('index');
 });
 
-// Login Page
+
+// ==========================================
+// Authentication
+// ==========================================
+
+// Login
 Route::get('/login', [LoginController::class, 'showLogin'])
     ->name('login');
 
@@ -46,26 +60,51 @@ Route::get('/reset-password', [ResetPasswordController::class, 'showResetPasswor
 Route::post('/reset-password', [ResetPasswordController::class, 'resetPassword'])
     ->name('password.update');
 
-// Logout
-Route::post('/logout', [LoginController::class, 'logout'])
+// Logout (support both POST form and direct GET navigation safely)
+Route::match(['get', 'post'], '/logout', [LoginController::class, 'logout'])
     ->name('logout');
+
+
+// ==========================================
 // NGO Admin Login
+// ==========================================
+
 Route::get('/admin/login', [AdminLoginController::class, 'showLogin'])
     ->name('admin.login');
 
 Route::post('/admin/login', [AdminLoginController::class, 'login'])
     ->name('admin.login.submit');
 
-Route::post('/admin/logout', [AdminLoginController::class, 'logout'])
+Route::match(['get', 'post'], '/admin/logout', [AdminLoginController::class, 'logout'])
     ->name('admin.logout');
-// Protected Parent Pages
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'dashboard'])->name('dashboard');
+    Route::get('/reports', [AdminDashboardController::class, 'reports'])->name('reports');
+    Route::get('/reports/charts', [AdminDashboardController::class, 'charts'])->name('reports.charts');
+    Route::get('/reports/export', [AdminDashboardController::class, 'exportCsv'])->name('reports.export');
+    Route::get('/reports/{reportId}', [AdminDashboardController::class, 'showReport'])->name('reports.show');
+    Route::post('/reports/{reportId}/email', [AdminDashboardController::class, 'contactParent'])->name('reports.email');
+    Route::get('/high-risk', [AdminDashboardController::class, 'highRisk'])->name('high-risk');
+    Route::get('/questions', [AdminDashboardController::class, 'questions'])->name('questions');
+    Route::post('/questions/{number}', [AdminDashboardController::class, 'updateQuestion'])->name('questions.update');
+    Route::delete('/questions/{number}', [AdminDashboardController::class, 'deleteQuestion'])->name('questions.delete');
+    Route::post('/questions/restore/defaults', [AdminDashboardController::class, 'restoreQuestions'])->name('questions.restore');
+    Route::get('/calendar', [AdminDashboardController::class, 'calendar'])->name('calendar');
+});
+
+
+// ==========================================
+// Protected Parent & Child Pages
+// ==========================================
+
 Route::middleware('auth')->group(function () {
 
     // Parent Dashboard
     Route::get('/parent/dashboard', [ParentDashboardController::class, 'index'])
         ->name('parent.dashboard');
 
-    // Parent Home
+    // Parent Home / Mode Selection
     Route::get('/parent/home', [ParentHomeController::class, 'index'])
         ->name('parent.home');
 
@@ -82,24 +121,81 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/parent/profile', [ParentProfileController::class, 'store'])
         ->name('parent.profile.store');
-        // Record Parent Voice
-Route::get('/parent/record-voice', [RecordVoiceController::class, 'index'])
-    ->name('parent.record-voice');
 
-Route::post('/parent/record-voice/upload', [RecordVoiceController::class, 'upload'])
-    ->name('parent.record-voice.upload');
-
-});
+    // Record Parent Voice
+    Route::get('/parent/record-voice', [RecordVoiceController::class, 'index'])
+        ->name('parent.record-voice');
 
     Route::post('/parent/record-voice/upload', [RecordVoiceController::class, 'upload'])
         ->name('parent.record-voice.upload');
 
-}); // End of auth group
+
+    // ======================================
+    // M-CHAT-R Screening & Own Reports (Parent only sees own user's data)
+    // ======================================
+
+    Route::get('/parent/screening', [ParentScreeningController::class, 'intro'])
+        ->name('parent.screening');
+
+    Route::get('/parent/screening/questions', [ParentScreeningController::class, 'questions'])
+        ->name('parent.screening.questions');
+
+    Route::post('/parent/screening/submit', [ParentScreeningController::class, 'submit'])
+        ->name('parent.screening.submit');
+
+    Route::get('/parent/screening/result/{reportId}', [ParentScreeningController::class, 'result'])
+        ->name('parent.screening.result');
+
+    Route::post('/parent/screening/result/{reportId}/share', [ParentScreeningController::class, 'shareWithNgo'])
+        ->name('parent.screening.share');
+
+    Route::get('/parent/reports', [ParentScreeningController::class, 'reportsIndex'])
+        ->name('parent.reports');
+
+    Route::get('/parent/reports/{reportId}', [ParentScreeningController::class, 'report'])
+        ->name('parent.reports.show');
 
 
-// Child Communication Assistance (AAC)
-Route::get('/child/communication', [ChildCommunicationController::class, 'index'])
-    ->name('child.communication');
+    // ======================================
+    // Child Communication Assistance (AAC)
+    // ======================================
 
-Route::post('/child/communication/log', [ChildCommunicationController::class, 'log'])
-    ->name('child.communication.log');
+    Route::get('/child/communication', [ChildCommunicationController::class, 'index'])
+        ->name('child.communication');
+
+    Route::post('/child/communication/log', [ChildCommunicationController::class, 'log'])
+        ->name('child.communication.log');
+
+    Route::post('/child/communication/settings', [ChildCommunicationController::class, 'saveSettings'])
+        ->name('child.communication.settings');
+
+    Route::post('/child/communication/record-voice', [ChildCommunicationController::class, 'recordCardVoice'])
+        ->name('child.communication.record-voice');
+
+    Route::delete('/child/communication/record-voice', [ChildCommunicationController::class, 'deleteCardVoice'])
+        ->name('child.communication.delete-voice');
+
+
+    // ======================================
+    // Notification & Reminder Settings (MySQL)
+    // ======================================
+
+    Route::get('/parent/notifications', [ParentNotificationController::class, 'index'])
+        ->name('parent.notifications');
+
+    Route::get('/parent/notifications/settings', [ParentNotificationController::class, 'settings'])
+        ->name('parent.notifications.settings');
+
+    Route::post('/parent/notifications/settings', [ParentNotificationController::class, 'saveSettings'])
+        ->name('parent.notifications.settings.save');
+
+    Route::post('/parent/notifications/settings/reset', [ParentNotificationController::class, 'resetSettings'])
+        ->name('parent.notifications.settings.reset');
+
+    Route::post('/parent/notifications/rescreen', [ParentNotificationController::class, 'addRescreenReminder'])
+        ->name('parent.notifications.rescreen');
+
+    Route::post('/parent/notifications/{reminderId}/read', [ParentNotificationController::class, 'markRead'])
+        ->name('parent.notifications.read');
+
+});

@@ -27,6 +27,21 @@ class AdminLoginController extends Controller
         ]);
 
         try {
+            // Fixed NGO Admin credentials (username: admin, password: admin123)
+            if (
+                $validated['username'] === 'admin' &&
+                $validated['password'] === 'admin123'
+            ) {
+                $request->session()->regenerate();
+
+                $request->session()->put([
+                    'admin_id' => 1,
+                    'admin_username' => 'admin',
+                ]);
+
+                return redirect('/admin/dashboard');
+            }
+
             $admin = DB::table('admins')
                 ->where('username', $validated['username'])
                 ->first([
