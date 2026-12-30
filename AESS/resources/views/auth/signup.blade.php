@@ -198,7 +198,7 @@
 
                         <!-- Submit -->
                         <button type="submit" class="signup-submit">
-                            Sign Up &amp; Verify Email
+                            Create Account
                         </button>
 
                     </form>

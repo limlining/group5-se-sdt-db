@@ -14,9 +14,12 @@
     .rep-bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
     .rep-pink { background: #ffe5e5; border-radius: 16px; padding: 24px 26px; }
     .rep-green { background: #d9fce0; border-radius: 16px; padding: 24px 26px; }
+<<<<<<< Updated upstream
     .share-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(18, 19, 34, 0.52); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
     .share-modal-backdrop.open { display: flex; }
     .share-modal-card { background: #fff; border-radius: 18px; max-width: 480px; width: 100%; padding: 26px 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.22); }
+=======
+>>>>>>> Stashed changes
     @media (max-width: 780px) { .rep-top-grid, .rep-bottom-grid { grid-template-columns: 1fr; } }
 </style>
 @endpush
@@ -24,6 +27,7 @@
 @section('content')
     <div class="aess-breadcrumb no-print"><a href="{{ route('parent.dashboard') }}">Home</a> <span>/</span> <a href="{{ route('parent.screening') }}">Report</a> <span>/</span> <span>Screening report</span></div>
 
+<<<<<<< Updated upstream
     @php $isShared = !empty($report['shared_with_ngo']); @endphp
 
     <div class="aess-page-header">
@@ -54,6 +58,13 @@
         <div class="aess-alert aess-alert-error no-print">{{ $errors->first() }}</div>
     @endif
 
+=======
+    <div class="aess-page-header">
+        <h1 class="aess-page-title">SCREENING REPORT</h1>
+        <button type="button" class="aess-btn aess-btn-primary no-print" onclick="window.print()">📥 Print / Download PDF</button>
+    </div>
+
+>>>>>>> Stashed changes
     <div class="rep-meta">
         <span><strong>Child:</strong> {{ $report['child_name'] }} · <strong>Screening Date:</strong> {{ \Carbon\Carbon::parse($report['date'])->format('d F Y') }}</span>
         <span><strong>Report ID:</strong> {{ $report['report_id'] }}</span>
@@ -74,6 +85,7 @@
     </div>
 
     <section class="rep-answers">
+<<<<<<< Updated upstream
         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
             <h2 style="font-size:16px; font-weight:800; margin:0;">📝 M-CHAT-R Answers ({{ count($questions) }} Questions)</h2>
             <span style="font-size:12px; color:#6b6550; font-weight:600;">Auto-calculated from your YES / NO answers</span>
@@ -92,6 +104,14 @@
                         {{ $isRisk ? '⚠ Risk (+1)' : '✓ Pass (0)' }}
                     </span>
                 </div>
+=======
+        <h2 style="font-size:16px; font-weight:800; margin:0 0 14px;">📝 M-CHAT-R Answers ({{ count($questions) }} Questions)</h2>
+        @foreach ($questions as $q)
+            @php $ans = strtoupper($report['answers'][$q['number']] ?? 'NO'); @endphp
+            <div class="rep-answer-row">
+                <div><strong style="color:#777; margin-right:8px;">{{ $q['number'] }}.</strong>{{ $q['text'] }}</div>
+                <span style="font-size:18px; flex-shrink:0;">{{ $ans === 'YES' ? '✅' : '❌' }}</span>
+>>>>>>> Stashed changes
             </div>
         @endforeach
     </section>
@@ -120,6 +140,7 @@
             <input type="hidden" name="child_name" value="{{ $report['child_name'] }}">
             <button type="submit" class="aess-btn aess-btn-sky">🔔 Set Reminder to Re-screen (6 Months)</button>
         </form>
+<<<<<<< Updated upstream
         @if ($isShared)
             <a href="{{ route('parent.dashboard') }}" class="aess-btn aess-btn-primary" style="background:#1f8a4c;">✓ Done</a>
         @else
@@ -165,3 +186,8 @@
     })();
 </script>
 @endpush
+=======
+        <a href="{{ route('parent.screening') }}" class="aess-btn" style="background:#f5def5; color:#2b2333;">Close &amp; Back</a>
+    </div>
+@endsection
+>>>>>>> Stashed changes

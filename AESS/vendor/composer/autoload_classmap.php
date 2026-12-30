@@ -7,7 +7,10 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'AllowDynamicProperties' => $vendorDir . '/symfony/polyfill-php82/Resources/stubs/AllowDynamicProperties.php',
+<<<<<<< Updated upstream
     'App\\Http\\Controllers\\AdminDashboardController' => $baseDir . '/app/Http/Controllers/AdminDashboardController.php',
+=======
+>>>>>>> Stashed changes
     'App\\Http\\Controllers\\AdminLoginController' => $baseDir . '/app/Http/Controllers/AdminLoginController.php',
     'App\\Http\\Controllers\\Auth\\LoginController' => $baseDir . '/app/Http/Controllers/Auth/LoginController.php',
     'App\\Http\\Controllers\\ChildCommunicationController' => $baseDir . '/app/Http/Controllers/ChildCommunicationController.php',
@@ -18,11 +21,17 @@ return array(
     'App\\Http\\Controllers\\ParentHomeController' => $baseDir . '/app/Http/Controllers/ParentHomeController.php',
     'App\\Http\\Controllers\\ParentNotificationController' => $baseDir . '/app/Http/Controllers/ParentNotificationController.php',
     'App\\Http\\Controllers\\ParentProfileController' => $baseDir . '/app/Http/Controllers/ParentProfileController.php',
+<<<<<<< Updated upstream
     'App\\Http\\Controllers\\ParentScreeningController' => $baseDir . '/app/Http/Controllers/ParentScreeningController.php',
     'App\\Http\\Controllers\\RecordVoiceController' => $baseDir . '/app/Http/Controllers/RecordVoiceController.php',
     'App\\Http\\Controllers\\ResetPasswordController' => $baseDir . '/app/Http/Controllers/ResetPasswordController.php',
     'App\\Http\\Controllers\\SignUpController' => $baseDir . '/app/Http/Controllers/SignUpController.php',
     'App\\Http\\Middleware\\PreventStaleFormCache' => $baseDir . '/app/Http/Middleware/PreventStaleFormCache.php',
+=======
+    'App\\Http\\Controllers\\RecordVoiceController' => $baseDir . '/app/Http/Controllers/RecordVoiceController.php',
+    'App\\Http\\Controllers\\ResetPasswordController' => $baseDir . '/app/Http/Controllers/ResetPasswordController.php',
+    'App\\Http\\Controllers\\SignUpController' => $baseDir . '/app/Http/Controllers/SignUpController.php',
+>>>>>>> Stashed changes
     'App\\Models\\User' => $baseDir . '/app/Models/User.php',
     'App\\Providers\\AppServiceProvider' => $baseDir . '/app/Providers/AppServiceProvider.php',
     'App\\Services\\AessDataStore' => $baseDir . '/app/Services/AessDataStore.php',

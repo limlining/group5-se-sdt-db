@@ -3,9 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Services\AessDataStore;
+<<<<<<< Updated upstream
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+=======
+use Illuminate\Http\Request;
+>>>>>>> Stashed changes
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
@@ -27,12 +31,18 @@ class AdminDashboardController extends Controller
         $low = 0;
         $referred = 0;
         $highNeedReferral = 0;
+<<<<<<< Updated upstream
         $scoreSum = 0;
 
         foreach ($screenings as $s) {
             $lvl = strtolower($s['risk_level'] ?? 'low');
             $scoreSum += (int) ($s['score'] ?? 0);
 
+=======
+
+        foreach ($screenings as $s) {
+            $lvl = strtolower($s['risk_level'] ?? 'low');
+>>>>>>> Stashed changes
             if ($lvl === 'high') {
                 $high++;
                 if (empty($s['referred'])) {
@@ -43,18 +53,25 @@ class AdminDashboardController extends Controller
             } else {
                 $low++;
             }
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
             if (!empty($s['referred'])) {
                 $referred++;
             }
         }
 
+<<<<<<< Updated upstream
         $total = count($screenings);
 
+=======
+>>>>>>> Stashed changes
         return [
             'high' => $high,
             'moderate' => $moderate,
             'low' => $low,
+<<<<<<< Updated upstream
             'total' => $total,
             'referred' => $referred,
             'pending' => max(0, $total - $referred),
@@ -253,24 +270,40 @@ class AdminDashboardController extends Controller
         return false;
     }
 
+=======
+            'total' => count($screenings),
+            'referred' => $referred,
+            'high_need_referral' => $highNeedReferral,
+        ];
+    }
+
+>>>>>>> Stashed changes
     public function dashboard()
     {
         if ($redirect = $this->checkAdmin()) {
             return $redirect;
         }
 
+<<<<<<< Updated upstream
         $screenings = AessDataStore::getSharedScreenings();
         $stats = $this->summarize($screenings);
         $allAppointments = AessDataStore::getTherapistAppointments();
         $scheduledAppointments = count(array_filter($allAppointments, fn ($a) => ($a['status'] ?? '') === 'Scheduled'));
+=======
+        $screenings = AessDataStore::getScreenings();
+        $stats = $this->summarize($screenings);
+>>>>>>> Stashed changes
 
         return view('admin.dashboard', [
             'stats' => $stats,
             'screenings' => $screenings,
+<<<<<<< Updated upstream
             'parentCount' => DB::table('users')->count(),
             'childCount' => DB::table('children')->count(),
             'scheduledAppointments' => $scheduledAppointments,
             'totalAppointments' => count($allAppointments),
+=======
+>>>>>>> Stashed changes
         ]);
     }
 
@@ -280,6 +313,7 @@ class AdminDashboardController extends Controller
             return $redirect;
         }
 
+<<<<<<< Updated upstream
         $reportType = strtolower((string) $request->query('report_type', 'detailed'));
         if (!in_array($reportType, ['detailed', 'exception', 'summary'], true)) {
             $reportType = 'detailed';
@@ -328,6 +362,22 @@ class AdminDashboardController extends Controller
             'monthlySummary' => $this->buildMonthlySummary($filtered),
             'stats' => $this->summarize($filtered),
             'overallStats' => $this->summarize($allScreenings),
+=======
+        $screenings = AessDataStore::getScreenings();
+        $month = $request->query('month', '');
+
+        $filtered = $screenings;
+        if ($month && preg_match('/^\d{4}-\d{2}$/', $month)) {
+            $filtered = array_values(array_filter($screenings, fn ($s) => str_starts_with($s['date'] ?? '', $month)));
+        }
+
+        return view('admin.reports', [
+            'screenings' => $filtered,
+            'stats' => $this->summarize($filtered),
+            'overallStats' => $this->summarize($screenings),
+            'selectedMonth' => $month ?: now()->format('Y-m'),
+            'isMonthFiltered' => !empty($month),
+>>>>>>> Stashed changes
         ]);
     }
 
@@ -337,7 +387,11 @@ class AdminDashboardController extends Controller
             return $redirect;
         }
 
+<<<<<<< Updated upstream
         $screenings = AessDataStore::getSharedScreenings();
+=======
+        $screenings = AessDataStore::getScreenings();
+>>>>>>> Stashed changes
 
         return view('admin.reports-charts', [
             'stats' => $this->summarize($screenings),
@@ -350,13 +404,21 @@ class AdminDashboardController extends Controller
             return $redirect;
         }
 
+<<<<<<< Updated upstream
         $report = AessDataStore::findSharedScreening($reportId);
+=======
+        $report = AessDataStore::findScreening($reportId);
+>>>>>>> Stashed changes
         if (!$report) {
             return redirect()->route('admin.reports')->withErrors(['report' => 'Report not found.']);
         }
 
         $questions = AessDataStore::getQuestions();
+<<<<<<< Updated upstream
         $history = array_values(array_filter(AessDataStore::getSharedScreenings(), function ($s) use ($report) {
+=======
+        $history = array_values(array_filter(AessDataStore::getScreenings(), function ($s) use ($report) {
+>>>>>>> Stashed changes
             return ($s['child_name'] ?? '') === ($report['child_name'] ?? '');
         }));
 
@@ -373,7 +435,11 @@ class AdminDashboardController extends Controller
             return $redirect;
         }
 
+<<<<<<< Updated upstream
         $report = AessDataStore::findSharedScreening($reportId);
+=======
+        $report = AessDataStore::findScreening($reportId);
+>>>>>>> Stashed changes
         if (!$report) {
             return back()->withErrors(['email' => 'Report not found.']);
         }
@@ -414,6 +480,7 @@ class AdminDashboardController extends Controller
             return $redirect;
         }
 
+<<<<<<< Updated upstream
         $reportType = strtolower((string) $request->query('report_type', 'detailed'));
         if (!in_array($reportType, ['detailed', 'exception', 'summary'], true)) {
             $reportType = 'detailed';
@@ -455,6 +522,20 @@ class AdminDashboardController extends Controller
             $handle = fopen('php://output', 'w');
             fputcsv($handle, ['Report ID', 'Child Name', 'MyKad', 'Age', 'Risk Level', 'Score', 'Parent Name', 'Parent Phone', 'Parent Email', 'Date', 'Referral Status']);
             foreach ($filtered as $s) {
+=======
+        $risk = $request->query('risk');
+        $screenings = AessDataStore::getScreenings();
+        if ($risk) {
+            $screenings = array_values(array_filter($screenings, fn ($s) => strtolower($s['risk_level'] ?? '') === strtolower($risk)));
+        }
+
+        $filename = $risk ? ('aess-' . strtolower($risk) . '-risk-reports.csv') : 'aess-screening-reports.csv';
+
+        return response()->streamDownload(function () use ($screenings) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['Report ID', 'Child Name', 'MyKad', 'Age', 'Risk Level', 'Score', 'Parent Name', 'Parent Email', 'Date', 'Referred']);
+            foreach ($screenings as $s) {
+>>>>>>> Stashed changes
                 fputcsv($handle, [
                     $s['report_id'] ?? '',
                     $s['child_name'] ?? '',
@@ -463,16 +544,23 @@ class AdminDashboardController extends Controller
                     $s['risk_level'] ?? '',
                     ($s['score'] ?? 0) . '/20',
                     $s['parent_name'] ?? '',
+<<<<<<< Updated upstream
                     $s['parent_phone'] ?? '-',
                     $s['parent_email'] ?? '',
                     $s['date'] ?? '',
                     !empty($s['referred']) ? 'Referred' : 'Pending',
+=======
+                    $s['parent_email'] ?? '',
+                    $s['date'] ?? '',
+                    !empty($s['referred']) ? 'Yes' : 'No',
+>>>>>>> Stashed changes
                 ]);
             }
             fclose($handle);
         }, $filename, ['Content-Type' => 'text/csv']);
     }
 
+<<<<<<< Updated upstream
     public function parents(Request $request)
     {
         if ($redirect = $this->checkAdmin()) {
@@ -1129,13 +1217,19 @@ class AdminDashboardController extends Controller
         return back()->with('success', "Deleted {$deleted} selected therapist " . ($deleted === 1 ? 'appointment.' : 'appointments.'));
     }
 
+=======
+>>>>>>> Stashed changes
     public function highRisk()
     {
         if ($redirect = $this->checkAdmin()) {
             return $redirect;
         }
 
+<<<<<<< Updated upstream
         $screenings = AessDataStore::getSharedScreenings();
+=======
+        $screenings = AessDataStore::getScreenings();
+>>>>>>> Stashed changes
         $highRisk = array_values(array_filter($screenings, fn ($s) => strtolower($s['risk_level'] ?? '') === 'high'));
 
         return view('admin.high-risk', [
@@ -1162,20 +1256,32 @@ class AdminDashboardController extends Controller
 
         $validated = $request->validate([
             'text' => ['required', 'string', 'max:1000'],
+<<<<<<< Updated upstream
+=======
+            'risk_answer' => ['required', 'in:YES,NO'],
+>>>>>>> Stashed changes
         ]);
 
         $questions = AessDataStore::getQuestions();
         foreach ($questions as &$q) {
             if ((int) $q['number'] === $number) {
                 $q['text'] = trim($validated['text']);
+<<<<<<< Updated upstream
                 // Keep official M-CHAT-R auto-scoring rule (never manually maintained)
                 $q['risk_answer'] = AessDataStore::mchatRiskAnswerForQuestion($number);
+=======
+                $q['risk_answer'] = $validated['risk_answer'];
+>>>>>>> Stashed changes
                 break;
             }
         }
         AessDataStore::saveQuestions($questions);
 
+<<<<<<< Updated upstream
         return back()->with('success', "Question {$number} wording updated (official M-CHAT-R auto-scoring preserved).");
+=======
+        return back()->with('success', "Question {$number} updated successfully.");
+>>>>>>> Stashed changes
     }
 
     public function deleteQuestion(int $number)
@@ -1201,13 +1307,38 @@ class AdminDashboardController extends Controller
         return back()->with('success', 'All 20 default M-CHAT-R questions restored.');
     }
 
+<<<<<<< Updated upstream
     public function calendar()
+=======
+    public function calendar(Request $request)
+>>>>>>> Stashed changes
     {
         if ($redirect = $this->checkAdmin()) {
             return $redirect;
         }
 
+<<<<<<< Updated upstream
         // Calendar is integrated as a top-header pop-up control (no standalone Calendar page)
         return redirect()->route('admin.reports');
+=======
+        $year = (int) $request->query('year', now()->year);
+        $month = (int) $request->query('month', now()->month);
+        if ($month < 1) { $month = 12; $year--; }
+        if ($month > 12) { $month = 1; $year++; }
+
+        $byDate = [];
+        foreach (AessDataStore::getScreenings() as $s) {
+            $d = $s['date'] ?? '';
+            if ($d) {
+                $byDate[$d][] = $s;
+            }
+        }
+
+        return view('admin.calendar', [
+            'year' => $year,
+            'month' => $month,
+            'byDate' => $byDate,
+        ]);
+>>>>>>> Stashed changes
     }
 }

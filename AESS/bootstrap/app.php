@@ -14,7 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+<<<<<<< Updated upstream
         $middleware->trustProxies(at: '*');
+=======
+>>>>>>> Stashed changes
         $middleware->web(append: [
             PreventStaleFormCache::class,
         ]);

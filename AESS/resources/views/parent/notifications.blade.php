@@ -38,6 +38,7 @@
         <div class="aess-alert aess-alert-success">{{ session('success') }}</div>
     @endif
 
+<<<<<<< Updated upstream
     @if (!empty($appointments))
         <div class="notif-section-title">🩺 THERAPIST APPOINTMENTS (BOOKED BY NGO)</div>
 
@@ -71,6 +72,8 @@
         @endforeach
     @endif
 
+=======
+>>>>>>> Stashed changes
     <div class="notif-section-title">📅 TODAY</div>
 
     @if (!$hasScreening && $settings['auto_remind_unfinished'])

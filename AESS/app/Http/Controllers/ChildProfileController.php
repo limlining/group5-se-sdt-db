@@ -6,12 +6,12 @@ use App\Services\AessDataStore;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Throwable;
 
 class ChildProfileController extends Controller
 {
+<<<<<<< Updated upstream
     // Display Child Profile Page (supports Add New Child + Edit Selected Child cleanly)
     public function create(Request $request)
     {
@@ -84,15 +84,41 @@ class ChildProfileController extends Controller
             'photo.image' => 'Only JPG, PNG and WEBP images are allowed.',
             'photo.mimes' => 'Only JPG, PNG and WEBP images are allowed.',
             'photo.max' => 'Photo must not exceed 5MB.',
+=======
+    public function create()
+    {
+        $user = Auth::user();
+
+        $child = DB::table('children')
+            ->where('user_id', $user->user_id)
+            ->orderByDesc('child_id')
+            ->first();
+
+        return view('parent.childprofile', [
+            'child_name' => $child->child_name ?? '',
+            'birthday' => $child->date_of_birth ?? '',
+            'mykad' => $child->mykad ?? '',
+            'favourite_item' => $child->favourite_item ?? '',
+            'communication_level' => $child->communication_level ?? '',
+            'photo' => $child->photo ?? null,
+            'isEditing' => (bool) $child,
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'child_name' => ['required', 'string', 'max:100'],
+            'birthday' => ['required', 'date', 'before_or_equal:today'],
+            'mykad' => ['nullable', 'string', 'max:20'],
+            'favourite_item' => ['required', 'in:Apple,Puzzle,Pets,Cars'],
+            'communication_level' => ['required', 'in:Non-verbal,Single Words,Short Phrases'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+>>>>>>> Stashed changes
         ]);
 
-        if ($validator->fails()) {
-            return back()
-                ->withErrors($validator)
-                ->withInput();
-        }
-
         $user = Auth::user();
+<<<<<<< Updated upstream
         $userId = (int) $user->user_id;
         $editChildId = (int) $request->input('child_id', 0);
 
@@ -105,9 +131,17 @@ class ChildProfileController extends Controller
         }
 
         $photoPath = $existingChild->photo ?? null;
+=======
+        $existing = DB::table('children')
+            ->where('user_id', $user->user_id)
+            ->orderByDesc('child_id')
+            ->first();
 
-        // Handle photo upload
+        $photoPath = $existing->photo ?? null;
+>>>>>>> Stashed changes
+
         if ($request->hasFile('photo')) {
+<<<<<<< Updated upstream
             $photo = $request->file('photo');
             $extension = $photo->extension();
             $filename = Str::random(32) . '.' . $extension;
@@ -144,10 +178,44 @@ class ChildProfileController extends Controller
                         'favourite_item' => $request->favourite_item,
                         'communication_level' => $request->communication_level,
                     ]);
+=======
+            $file = $request->file('photo');
+            $fileName = Str::random(32) . '.' . strtolower($file->getClientOriginalExtension());
+            $directory = public_path('assets/uploads');
+
+            if (!is_dir($directory)) {
+                mkdir($directory, 0755, true);
+            }
+
+            $file->move($directory, $fileName);
+            $photoPath = 'assets/uploads/' . $fileName;
+        }
+
+        try {
+            DB::transaction(function () use ($validated, $user, $existing, $photoPath) {
+                $values = [
+                    'child_name' => trim($validated['child_name']),
+                    'date_of_birth' => $validated['birthday'],
+                    'mykad' => $validated['mykad'] ?: null,
+                    'photo' => $photoPath,
+                    'favourite_item' => $validated['favourite_item'],
+                    'communication_level' => $validated['communication_level'],
+                ];
+
+                if ($existing) {
+                    DB::table('children')
+                        ->where('child_id', $existing->child_id)
+                        ->where('user_id', $user->user_id)
+                        ->update($values);
+                } else {
+                    $values['user_id'] = $user->user_id;
+                    $values['created_at'] = now();
+                    DB::table('children')->insert($values);
+>>>>>>> Stashed changes
                 }
 
-                // Mark initial setup as completed
                 DB::table('users')
+<<<<<<< Updated upstream
                     ->where('user_id', $userId)
                     ->update(['profile_setup_completed' => 1]);
 
@@ -169,6 +237,20 @@ class ChildProfileController extends Controller
             return back()
                 ->withErrors(['general' => 'Unable to save child profile. Please try again.'])
                 ->withInput();
+=======
+                    ->where('user_id', $user->user_id)
+                    ->update(['profile_setup_completed' => 1]);
+            });
+
+            return redirect()->route('parent.dashboard')
+                ->with('success', 'Child profile saved successfully.');
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->withErrors([
+                'general' => 'Unable to save the child profile. Please try again.',
+            ])->withInput();
+>>>>>>> Stashed changes
         }
     }
 

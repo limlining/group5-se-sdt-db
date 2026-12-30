@@ -300,7 +300,126 @@
             color: #7c7772;
         }
 
+<<<<<<< Updated upstream
         audio { width: 100%; margin-top: 12px; }
+=======
+        audio {
+            width: 100%;
+            margin-top: 16px;
+        }
+
+        .mode-tabs {
+            display: inline-flex;
+            background: #f5eff1;
+            padding: 4px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+            gap: 4px;
+        }
+
+        .mode-tab {
+            border: none;
+            background: transparent;
+            color: #77686d;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 8px 16px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: 0.18s;
+        }
+
+        .mode-tab.active {
+            background: #e47f93;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(228, 127, 147, 0.35);
+        }
+
+        .secure-warning {
+            display: none;
+            background: #fff4e5;
+            border: 1px solid #ffd8a8;
+            color: #8a4b08;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            font-size: 13.5px;
+            line-height: 1.55;
+            text-align: left;
+        }
+
+        .secure-warning a {
+            display: inline-block;
+            margin-top: 8px;
+            background: #e47f93;
+            color: #fff;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .live-video-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            margin: 12px auto;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #1a1a1f;
+            display: none;
+        }
+
+        .live-video-wrap video {
+            width: 100%;
+            max-height: 260px;
+            display: block;
+            object-fit: cover;
+        }
+
+        .rec-live-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(224, 49, 49, 0.92);
+            color: #fff;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 999px;
+            display: none;
+        }
+
+        .voice-meter {
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 5px;
+            height: 40px;
+            margin: 8px auto 12px;
+        }
+
+        .voice-meter.active {
+            display: flex;
+        }
+
+        .voice-bar {
+            width: 6px;
+            height: 8px;
+            border-radius: 999px;
+            background: #e47f93;
+            transition: height 0.08s ease;
+        }
+
+        .preview-video {
+            width: 100%;
+            max-height: 280px;
+            margin-top: 16px;
+            border-radius: 12px;
+            background: #111;
+        }
+>>>>>>> Stashed changes
 
         .secure-warning {
             display: none;
@@ -483,6 +602,7 @@
         <a href="{{ route('child.communication') }}" class="aess-btn aess-btn-primary">☺ Open Child Mode →</a>
     </div>
 
+<<<<<<< Updated upstream
     <div class="sync-banner">
         <div class="sync-chips">
             <span class="sync-chip">👧 Child: <strong>{{ $child->child_name ?? 'Not set' }}</strong></span>
@@ -490,11 +610,20 @@
             <span class="sync-chip">⭐ Favourite Avatar: <strong>{{ $child->favourite_item ?? 'Apple' }}</strong></span>
         </div>
         <span class="sync-chip ok" id="savedCounterChip">🎙️ {{ count($cardVoices) }} / {{ count($items) }} cards have Parent Voice</span>
+=======
+    <div class="header">
+        <h1>Record Parent Voice &amp; Video</h1>
+        <p>Speak directly into your microphone (or camera + mic) and save it for your child's communication support.</p>
+>>>>>>> Stashed changes
     </div>
 
     <div class="secure-warning" id="secureWarning">
         <strong>⚠️ Microphone / Camera is blocked on <code>http://group5-se-sdt-db.test</code></strong><br>
+<<<<<<< Updated upstream
         Chrome requires <code>localhost</code> or <code>https://</code> for real microphone &amp; camera recording. Click below to open on <code>localhost</code> and record immediately:
+=======
+        Chrome requires <code>localhost</code> or <code>https://</code> to allow real microphone &amp; camera recording. Click below to open this exact page on <code>localhost</code> so you can record immediately:
+>>>>>>> Stashed changes
         <br>
         <a id="localhostLink" href="http://localhost/group5-se-sdt-db/AESS/public/parent/record-voice">🔓 Open on localhost to Record Now</a>
     </div>
@@ -555,12 +684,46 @@
         <!-- RIGHT: RECORDER -->
         <section class="card recorder">
 
+<<<<<<< Updated upstream
             <div class="selected-card-banner">
                 <div>
                     <div class="selected-card-title" id="selectedCardTitle">😊 Happy</div>
                     <div class="selected-card-sub" id="selectedCardSub">Currently playing: System Voice (Default)</div>
                 </div>
                 <button type="button" class="tts-btn" id="testSystemVoiceBtn">🔊 Test System Voice</button>
+=======
+            <h2>Recording Parent Voice / Video</h2>
+
+            <div class="mode-tabs" role="tablist">
+                <button type="button" class="mode-tab active" id="modeAudioBtn" data-mode="audio">🎙️ Voice Only</button>
+                <button type="button" class="mode-tab" id="modeVideoBtn" data-mode="video">🎬 Video + Voice</button>
+            </div>
+
+            <div id="audioIconWrap">
+                <button type="button"
+                        class="mic-button"
+                        id="micButton"
+                        title="Click to start / stop recording"
+                        aria-label="Microphone">
+                    <span id="micIcon">🎙</span>
+                </button>
+            </div>
+
+            <div class="live-video-wrap" id="liveVideoWrap">
+                <video id="liveCameraVideo" autoplay muted playsinline></video>
+                <span class="rec-live-badge" id="recLiveBadge">● REC</span>
+            </div>
+
+            <div class="voice-meter" id="voiceMeter" aria-hidden="true">
+                <span class="voice-bar"></span><span class="voice-bar"></span><span class="voice-bar"></span>
+                <span class="voice-bar"></span><span class="voice-bar"></span><span class="voice-bar"></span>
+                <span class="voice-bar"></span><span class="voice-bar"></span><span class="voice-bar"></span>
+                <span class="voice-bar"></span><span class="voice-bar"></span><span class="voice-bar"></span>
+            </div>
+
+            <div class="timer" id="timer">
+                00:00
+>>>>>>> Stashed changes
             </div>
 
             <div class="mode-tabs" role="tablist">
@@ -598,7 +761,11 @@
             </div>
 
             <div class="status" id="status">
+<<<<<<< Updated upstream
                 Click the mic or "Start Recording" and speak clearly (up to 10s recommended).
+=======
+                Click the mic or "Start Recording" and speak directly into your microphone.
+>>>>>>> Stashed changes
             </div>
 
             <audio id="previewAudio" controls hidden></audio>
@@ -621,6 +788,7 @@
 
     </div>
 
+<<<<<<< Updated upstream
     <!-- SUCCESS POPUP -->
     <div class="modal" id="successModal">
         <div class="modal-content">
@@ -628,6 +796,69 @@
             <p id="successModalMsg">Your recording is now live on the Child Communication Board.</p>
             <button type="button" onclick="closeSuccessModal()">Done</button>
         </div>
+=======
+    <!-- PREVIOUS RECORDINGS -->
+
+    <section class="card saved-section">
+
+        <h2>Saved Parent Voices &amp; Videos</h2>
+
+        @forelse ($recordings as $record)
+            @php $isVideo = str_starts_with($record->file_name ?? '', 'vid-'); @endphp
+
+            <div class="recording-item">
+
+                <strong>{{ $record->voice_type }} {{ $isVideo ? '🎬 Video + Voice' : '🎙️ Voice' }}</strong>
+
+                <small>{{ $record->created_at }}</small>
+
+                @if ($isVideo)
+                    <video controls playsinline class="preview-video" style="margin-top:12px;">
+                        <source src="{{ asset($record->file_path) }}">
+                        Your browser does not support video playback.
+                    </video>
+                @else
+                    <audio controls preload="none">
+                        <source src="{{ asset($record->file_path) }}">
+                        Your browser does not support audio playback.
+                    </audio>
+                @endif
+
+            </div>
+
+        @empty
+
+            <p class="status">No recordings saved yet.</p>
+
+        @endforelse
+
+    </section>
+
+    <p style="margin-top:25px;">
+        <a href="{{ route('parent.dashboard') }}" style="color:#777;">
+            ← Back to Parent Dashboard
+        </a>
+    </p>
+
+</div>
+
+<!-- SUCCESS POPUP -->
+
+<div class="modal" id="successModal">
+
+    <div class="modal-content">
+
+        <h2>
+            ✓<br>
+            VOICE HAS<br>
+            BEEN SAVED
+        </h2>
+
+        <button type="button" onclick="closeSuccessModal()">
+            Done
+        </button>
+
+>>>>>>> Stashed changes
     </div>
 @endsection
 
@@ -649,11 +880,25 @@ let activeStream = null;
 let audioChunks = [];
 let recordedBlob = null;
 let recordedUrl = null;
+<<<<<<< Updated upstream
 let mediaKind = "audio";
+=======
+let selectedVoiceType = "Non-verbal";
+let mediaKind = "audio"; // 'audio' or 'video'
+
+>>>>>>> Stashed changes
 let seconds = 0;
 let timerInterval = null;
 let audioCtx = null;
 let meterAnimFrame = null;
+<<<<<<< Updated upstream
+=======
+
+
+// ==========================================
+// 2. ELEMENTS
+// ==========================================
+>>>>>>> Stashed changes
 
 const micButton = document.getElementById("micButton");
 const audioIconWrap = document.getElementById("audioIconWrap");
@@ -675,18 +920,31 @@ const timerDisplay = document.getElementById("timer");
 const statusDisplay = document.getElementById("status");
 const previewAudio = document.getElementById("previewAudio");
 const previewVideo = document.getElementById("previewVideo");
+<<<<<<< Updated upstream
 const currentSavedBox = document.getElementById("currentSavedBox");
 const savedCardAudio = document.getElementById("savedCardAudio");
 const savedCardVideo = document.getElementById("savedCardVideo");
 const successModal = document.getElementById("successModal");
 const secureWarning = document.getElementById("secureWarning");
 const localhostLink = document.getElementById("localhostLink");
+=======
+const successModal = document.getElementById("successModal");
+const secureWarning = document.getElementById("secureWarning");
+const localhostLink = document.getElementById("localhostLink");
+
+// Show localhost helper if opened via non-HTTPS virtual host (http://group5-se-sdt-db.test)
+if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    secureWarning.style.display = "block";
+    localhostLink.href = "http://localhost/group5-se-sdt-db/AESS/public/parent/record-voice";
+}
+>>>>>>> Stashed changes
 
 if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     secureWarning.style.display = "block";
     localhostLink.href = "http://localhost/group5-se-sdt-db/AESS/public/parent/record-voice";
 }
 
+<<<<<<< Updated upstream
 function updateSavedCounter() {
     const count = Object.keys(CARD_VOICES).length;
     document.getElementById("savedCounterChip").textContent =
@@ -732,10 +990,37 @@ function refreshSelectedCardUI() {
 
 document.querySelectorAll(".item-option").forEach(btn => {
     btn.addEventListener("click", function() {
+=======
+// ==========================================
+// 3. MODE & VOICE TYPE SELECTION
+// ==========================================
+
+function setMediaKind(kind) {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+        alert("Please stop recording before switching mode.");
+        return;
+    }
+    mediaKind = kind;
+    modeAudioBtn.classList.toggle("active", kind === "audio");
+    modeVideoBtn.classList.toggle("active", kind === "video");
+    audioIconWrap.style.display = kind === "audio" ? "block" : "none";
+    liveVideoWrap.style.display = kind === "video" ? "block" : "none";
+    statusDisplay.textContent = kind === "video"
+        ? "Video + Voice mode ready. Click Start Recording and speak into your camera & mic."
+        : "Voice mode ready. Click the mic or Start Recording and speak directly.";
+}
+
+modeAudioBtn.addEventListener("click", () => setMediaKind("audio"));
+modeVideoBtn.addEventListener("click", () => setMediaKind("video"));
+
+document.querySelectorAll(".voice-option").forEach(button => {
+    button.addEventListener("click", function() {
+>>>>>>> Stashed changes
         if (mediaRecorder && mediaRecorder.state === "recording") {
             alert("Please stop recording before switching communication item.");
             return;
         }
+<<<<<<< Updated upstream
         document.querySelectorAll(".item-option").forEach(i => i.classList.remove("active"));
         this.classList.add("active");
         selectedCard = {
@@ -745,6 +1030,12 @@ document.querySelectorAll(".item-option").forEach(btn => {
             phrase: this.dataset.phrase
         };
         refreshSelectedCardUI();
+=======
+        document.querySelectorAll(".voice-option").forEach(item => item.classList.remove("active"));
+        this.classList.add("active");
+        selectedVoiceType = this.dataset.type;
+        statusDisplay.textContent = "Selected: " + selectedVoiceType;
+>>>>>>> Stashed changes
     });
 });
 
@@ -761,6 +1052,7 @@ testSystemVoiceBtn.addEventListener("click", function() {
     window.speechSynthesis.speak(u);
 });
 
+<<<<<<< Updated upstream
 function setMediaKind(kind) {
     if (mediaRecorder && mediaRecorder.state === "recording") {
         alert("Please stop recording before switching mode.");
@@ -787,29 +1079,82 @@ function startVoiceMeter(stream) {
         source.connect(analyser);
         const dataArray = new Uint8Array(analyser.frequencyBinCount);
         voiceMeter.classList.add("active");
+=======
+// ==========================================
+// 4. LIVE VOICE METER (Visual feedback when speaking)
+// ==========================================
+
+function startVoiceMeter(stream) {
+    try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
+        const source = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        source.connect(analyser);
+
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        voiceMeter.classList.add("active");
+
+>>>>>>> Stashed changes
         function tick() {
             analyser.getByteFrequencyData(dataArray);
             meterBars.forEach((bar, i) => {
                 const val = dataArray[(i * 2) % dataArray.length] || 0;
+<<<<<<< Updated upstream
                 bar.style.height = Math.max(6, Math.min(34, Math.round((val / 255) * 34))) + "px";
+=======
+                const height = Math.max(6, Math.min(38, Math.round((val / 255) * 38)));
+                bar.style.height = height + "px";
+>>>>>>> Stashed changes
             });
             meterAnimFrame = requestAnimationFrame(tick);
         }
         tick();
+<<<<<<< Updated upstream
     } catch (e) {}
 }
 
 function stopVoiceMeter() {
     if (meterAnimFrame) { cancelAnimationFrame(meterAnimFrame); meterAnimFrame = null; }
     if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+=======
+    } catch (e) {
+        console.warn("Meter unavailable:", e);
+    }
+}
+
+function stopVoiceMeter() {
+    if (meterAnimFrame) {
+        cancelAnimationFrame(meterAnimFrame);
+        meterAnimFrame = null;
+    }
+    if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+    }
+>>>>>>> Stashed changes
     voiceMeter.classList.remove("active");
     meterBars.forEach(bar => { bar.style.height = "8px"; });
 }
 
+<<<<<<< Updated upstream
 async function startRecording() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         secureWarning.style.display = "block";
         alert("Chrome blocks mic/camera on http://group5-se-sdt-db.test. Please click the yellow banner button to open on localhost!");
+=======
+
+// ==========================================
+// 5. START & STOP RECORDING
+// ==========================================
+
+async function startRecording() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        secureWarning.style.display = "block";
+        alert("Chrome blocks microphone/camera on http://group5-se-sdt-db.test. Please click the yellow banner button to open on http://localhost/group5-se-sdt-db/AESS/public/parent/record-voice !");
+>>>>>>> Stashed changes
         return;
     }
 
@@ -846,12 +1191,19 @@ async function startRecording() {
         recordedBlob = null;
 
         mediaRecorder.ondataavailable = function(event) {
+<<<<<<< Updated upstream
             if (event.data && event.data.size > 0) audioChunks.push(event.data);
+=======
+            if (event.data && event.data.size > 0) {
+                audioChunks.push(event.data);
+            }
+>>>>>>> Stashed changes
         };
 
         mediaRecorder.onstop = function() {
             stopVoiceMeter();
             recLiveBadge.style.display = "none";
+<<<<<<< Updated upstream
             const fallbackMime = mediaKind === "video" ? "video/webm" : "audio/webm";
             const actualType = mediaRecorder.mimeType || fallbackMime;
             recordedBlob = new Blob(audioChunks, { type: actualType });
@@ -869,8 +1221,20 @@ async function startRecording() {
                 previewVideo.hidden = true;
                 previewAudio.src = recordedUrl;
                 previewAudio.hidden = false;
-            }
+=======
 
+            const fallbackMime = mediaKind === "video" ? "video/webm" : "audio/webm";
+            const actualType = mediaRecorder.mimeType || fallbackMime;
+
+            recordedBlob = new Blob(audioChunks, { type: actualType });
+
+            if (recordedUrl) {
+                URL.revokeObjectURL(recordedUrl);
+>>>>>>> Stashed changes
+            }
+            recordedUrl = URL.createObjectURL(recordedBlob);
+
+<<<<<<< Updated upstream
             saveButton.disabled = false;
             saveButton.classList.add("ready");
             saveButton.textContent = "💾 SAVE & SYNC TO CHILD MODE";
@@ -878,6 +1242,28 @@ async function startRecording() {
 
             if (activeStream) {
                 activeStream.getTracks().forEach(t => t.stop());
+=======
+            if (mediaKind === "video") {
+                liveCameraVideo.srcObject = null;
+                liveVideoWrap.style.display = "none";
+                previewAudio.hidden = true;
+                previewVideo.src = recordedUrl;
+                previewVideo.hidden = false;
+            } else {
+                previewVideo.hidden = true;
+                previewAudio.src = recordedUrl;
+                previewAudio.hidden = false;
+            }
+
+            saveButton.disabled = false;
+            saveButton.classList.add("ready");
+            saveButton.textContent = "▣ SAVE";
+
+            statusDisplay.textContent = "Recording completed! Play the preview above, then click SAVE.";
+
+            if (activeStream) {
+                activeStream.getTracks().forEach(track => track.stop());
+>>>>>>> Stashed changes
                 activeStream = null;
             }
         };
@@ -889,6 +1275,7 @@ async function startRecording() {
         timerDisplay.textContent = "00:00";
         timerInterval = setInterval(function() {
             seconds++;
+<<<<<<< Updated upstream
             const m = String(Math.floor(seconds / 60)).padStart(2, "0");
             const s = String(seconds % 60).padStart(2, "0");
             timerDisplay.textContent = m + ":" + s;
@@ -896,6 +1283,13 @@ async function startRecording() {
             if (seconds >= 10) {
                 stopRecording();
             }
+=======
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            timerDisplay.textContent =
+                String(minutes).padStart(2, "0") + ":" +
+                String(remainingSeconds).padStart(2, "0");
+>>>>>>> Stashed changes
         }, 1000);
 
         micButton.classList.add("recording");
@@ -905,16 +1299,29 @@ async function startRecording() {
         saveButton.classList.remove("ready");
         previewAudio.hidden = true;
         previewVideo.hidden = true;
+<<<<<<< Updated upstream
         statusDisplay.textContent = mediaKind === "video"
             ? "🎬 Recording video & voice... Speak now! (max 10s)"
             : "🎙️ Recording voice... Speak now! (max 10s)";
+=======
+
+        statusDisplay.textContent = mediaKind === "video"
+            ? "🎬 Recording video & voice... Speak now!"
+            : "🎙️ Recording voice... Speak now!";
+>>>>>>> Stashed changes
 
     } catch (error) {
         console.error(error);
         if (error && error.name === "NotAllowedError") {
+<<<<<<< Updated upstream
             alert("Microphone/Camera permission denied. Please allow permission in your browser address bar.");
         } else if (error && error.name === "NotFoundError") {
             alert("No microphone or camera detected on this device.");
+=======
+            alert("Permission denied. Please allow Microphone / Camera access in your browser address bar and try again.");
+        } else if (error && error.name === "NotFoundError") {
+            alert("No microphone or camera was detected on this device.");
+>>>>>>> Stashed changes
         } else {
             alert("Unable to start recording: " + (error.message || error));
         }
@@ -934,13 +1341,25 @@ function stopRecording() {
 startButton.addEventListener("click", startRecording);
 stopButton.addEventListener("click", stopRecording);
 micButton.addEventListener("click", function() {
+<<<<<<< Updated upstream
     if (mediaRecorder && mediaRecorder.state === "recording") stopRecording();
     else startRecording();
+=======
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+        stopRecording();
+    } else {
+        startRecording();
+    }
+>>>>>>> Stashed changes
 });
 
 saveButton.addEventListener("click", async function() {
     if (!recordedBlob) {
+<<<<<<< Updated upstream
         alert("Please record your voice first.");
+=======
+        alert("Please record your voice or video first.");
+>>>>>>> Stashed changes
         return;
     }
 
@@ -953,6 +1372,7 @@ saveButton.addEventListener("click", async function() {
         : recordedBlob.type.includes("wav") ? "wav"
         : "webm";
 
+<<<<<<< Updated upstream
     const fd = new FormData();
     fd.append("card_key", selectedCard.key);
     fd.append("media_kind", mediaKind);
@@ -960,11 +1380,30 @@ saveButton.addEventListener("click", async function() {
 
     try {
         const res = await fetch("{{ route('parent.record-voice.upload') }}", {
+=======
+    const extension = recordedBlob.type.includes("mp4")
+        ? "mp4"
+        : recordedBlob.type.includes("ogg")
+            ? "ogg"
+            : recordedBlob.type.includes("mpeg")
+                ? "mp3"
+                : recordedBlob.type.includes("wav")
+                    ? "wav"
+                    : "webm";
+
+    formData.append("audio", recordedBlob, (mediaKind === "video" ? "parent-video." : "parent-voice.") + extension);
+    formData.append("voice_type", selectedVoiceType);
+    formData.append("media_kind", mediaKind);
+
+    try {
+        const response = await fetch("{{ route('parent.record-voice.upload') }}", {
+>>>>>>> Stashed changes
             method: "POST",
             headers: {
                 "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content,
                 "Accept": "application/json"
             },
+<<<<<<< Updated upstream
             body: fd
         });
         const result = await res.json();
@@ -986,10 +1425,19 @@ saveButton.addEventListener("click", async function() {
             refreshSelectedCardUI();
             document.getElementById("successModalMsg").textContent =
                 'Saved for "' + selectedCard.word + '"! Child Mode will now play your voice for this card.';
+=======
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+>>>>>>> Stashed changes
             successModal.style.display = "flex";
         } else {
             alert(result.message || "Unable to save recording.");
             saveButton.disabled = false;
+<<<<<<< Updated upstream
             saveButton.textContent = "💾 SAVE & SYNC TO CHILD MODE";
         }
     } catch (err) {
@@ -997,6 +1445,15 @@ saveButton.addEventListener("click", async function() {
         alert("Unable to save recording. Please try again.");
         saveButton.disabled = false;
         saveButton.textContent = "💾 SAVE & SYNC TO CHILD MODE";
+=======
+            saveButton.textContent = "▣ SAVE";
+        }
+    } catch (error) {
+        alert("Unable to save recording. Please try again.");
+        console.error(error);
+        saveButton.disabled = false;
+        saveButton.textContent = "▣ SAVE";
+>>>>>>> Stashed changes
     }
 });
 

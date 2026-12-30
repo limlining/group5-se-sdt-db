@@ -44,12 +44,16 @@
             </div>
 
             <div class="info-sky-card">
+<<<<<<< Updated upstream
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                     <h2 style="font-size:15px; font-weight:800; margin:0;">👪 PARENT</h2>
                     @if (!empty($report['user_id']))
                         <a href="{{ route('admin.parents.show', ['userId' => $report['user_id']]) }}" class="no-print" style="font-size:12.5px; font-weight:700; color:#5b4ef5; text-decoration:none;">View Full Parent Info →</a>
                     @endif
                 </div>
+=======
+                <h2 style="font-size:15px; font-weight:800; margin:0 0 12px;">👪 PARENT</h2>
+>>>>>>> Stashed changes
                 <div class="info-row"><span>Name</span><strong>{{ $report['parent_name'] }}</strong></div>
                 <div class="info-row"><span>Phone</span><strong>{{ $report['parent_phone'] ?? '-' }}</strong></div>
                 <div class="info-row"><span>Email</span><strong>{{ $report['parent_email'] ?? '-' }}</strong></div>
@@ -72,6 +76,7 @@
     <section class="aess-card" style="padding:0; overflow:hidden;">
         <div style="background:#edf5ff; padding:16px 24px; display:flex; justify-content:space-between; font-weight:800; font-size:15px;">
             <span>📝 M-CHAT-R Answers ({{ count($questions) }} Questions)</span>
+<<<<<<< Updated upstream
             <span style="font-size:12.5px; color:#6b7280;">Parent Answer · Auto Score</span>
         </div>
         <div style="padding:8px 24px;">
@@ -89,6 +94,16 @@
                             {{ $isRisk ? '⚠ Risk (+1)' : '✓ Pass (0)' }}
                         </span>
                     </div>
+=======
+            <span style="font-size:12.5px; color:#6b7280;">Answer</span>
+        </div>
+        <div style="padding:8px 24px;">
+            @foreach ($questions as $q)
+                @php $ans = strtoupper($report['answers'][$q['number']] ?? 'NO'); @endphp
+                <div style="display:flex; justify-content:space-between; gap:18px; padding:13px 0; border-bottom:1px solid #f0eff5; font-size:13.5px;">
+                    <div><strong style="color:#888; margin-right:8px;">{{ $q['number'] }}.</strong>{{ $q['text'] }}</div>
+                    <span style="font-size:17px; flex-shrink:0;">{{ $ans === 'YES' ? '✅' : '❌' }}</span>
+>>>>>>> Stashed changes
                 </div>
             @endforeach
         </div>
@@ -109,20 +124,27 @@
 
         <div class="no-print" style="background:#ffe5e5; border-radius:16px; padding:22px 24px; display:flex; flex-direction:column; gap:12px;">
             <h3 style="font-size:15px; font-weight:800; margin:0 0 4px;">Report actions</h3>
+<<<<<<< Updated upstream
             @if (!empty($report['user_id']))
                 <a href="{{ route('admin.appointments', ['user_id' => $report['user_id'], 'child_id' => $report['child_id'] ?? 0, 'report_id' => $report['report_id']]) }}" class="aess-btn aess-btn-primary" style="width:100%;">🩺 Book Therapist &amp; Email Parent</a>
             @endif
             <button type="button" class="aess-btn aess-btn-white" style="width:100%;" onclick="window.print()">📥 Download PDF</button>
+=======
+            <button type="button" class="aess-btn aess-btn-primary" style="width:100%;" onclick="window.print()">📥 Download PDF</button>
+>>>>>>> Stashed changes
             <form method="POST" action="{{ route('admin.reports.email', ['reportId' => $report['report_id']]) }}" style="margin:0;">
                 @csrf
                 <button type="submit" class="aess-btn aess-btn-white" style="width:100%; color:#5b4ef5;">📧 Send Email Contact Parent</button>
             </form>
+<<<<<<< Updated upstream
             <form method="POST" action="{{ route('admin.reports.delete', ['reportId' => $report['report_id']]) }}" style="margin:0;"
                   onsubmit="return confirm('Delete screening report {{ $report['report_id'] }} permanently?');">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="aess-btn aess-btn-white" style="width:100%; color:#c92a2a; border-color:#f5c2c2;">🗑️ Delete Screening Report</button>
             </form>
+=======
+>>>>>>> Stashed changes
         </div>
     </div>
 @endsection
