@@ -154,6 +154,28 @@ class AessDataStore
     // 2. SCREENINGS & ANSWERS (MySQL tables: `screenings`, `screening_answers`)
     // =========================================================================
 
+    private static bool $screeningShareColumnsReady = false;
+
+    public static function ensureScreeningShareColumns(): void
+    {
+        if (self::$screeningShareColumnsReady) {
+            return;
+        }
+
+        try {
+            $cols = DB::select("SHOW COLUMNS FROM `screenings` LIKE 'shared_with_ngo'");
+            if (empty($cols)) {
+                DB::statement("ALTER TABLE `screenings` ADD COLUMN `shared_with_ngo` tinyint(1) NOT NULL DEFAULT 0 AFTER `referred`");
+                DB::statement("ALTER TABLE `screenings` ADD COLUMN `shared_at` timestamp NULL DEFAULT NULL AFTER `shared_with_ngo`");
+                // Preserve visibility only for previously referred/shared reports; unshared stay private (0)
+                DB::statement("UPDATE `screenings` SET `shared_with_ngo` = 1, `shared_at` = COALESCE(`created_at`, NOW()) WHERE `referred` = 1");
+            }
+            self::$screeningShareColumnsReady = true;
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
     private static function hydrateScreeningRow(object $row): array
     {
         $answerRows = DB::table('screening_answers')
@@ -198,12 +220,16 @@ class AessDataStore
             'risk_level' => $row->risk_level,
             'recommendation' => $row->recommendation ?? '',
             'referred' => (bool) $row->referred,
+            'shared_with_ngo' => (bool) ($row->shared_with_ngo ?? false),
+            'shared_at' => $row->shared_at ?? null,
             'answers' => $answers,
         ];
     }
 
     private static function baseScreeningQuery()
     {
+        self::ensureScreeningShareColumns();
+
         return DB::table('screenings')
             ->leftJoin('users', 'screenings.user_id', '=', 'users.user_id')
             ->leftJoin('children', 'screenings.child_id', '=', 'children.child_id')
@@ -217,6 +243,8 @@ class AessDataStore
                 'screenings.risk_level',
                 'screenings.recommendation',
                 'screenings.referred',
+                'screenings.shared_with_ngo',
+                'screenings.shared_at',
                 'screenings.screening_date',
                 'users.full_name',
                 'users.email',
@@ -230,6 +258,16 @@ class AessDataStore
     public static function getScreenings(): array
     {
         $rows = self::baseScreeningQuery()
+            ->orderByDesc('screenings.screening_id')
+            ->get();
+
+        return $rows->map(fn ($r) => self::hydrateScreeningRow($r))->all();
+    }
+
+    public static function getSharedScreenings(): array
+    {
+        $rows = self::baseScreeningQuery()
+            ->where('screenings.shared_with_ngo', 1)
             ->orderByDesc('screenings.screening_id')
             ->get();
 
@@ -250,10 +288,35 @@ class AessDataStore
         return $rows->map(fn ($r) => self::hydrateScreeningRow($r))->all();
     }
 
+    public static function getSharedScreeningsForUser(int $userId): array
+    {
+        if ($userId <= 0) {
+            return [];
+        }
+
+        $rows = self::baseScreeningQuery()
+            ->where('screenings.user_id', $userId)
+            ->where('screenings.shared_with_ngo', 1)
+            ->orderByDesc('screenings.screening_id')
+            ->get();
+
+        return $rows->map(fn ($r) => self::hydrateScreeningRow($r))->all();
+    }
+
     public static function findScreening(string $reportId): ?array
     {
         $row = self::baseScreeningQuery()
             ->where('screenings.report_id', $reportId)
+            ->first();
+
+        return $row ? self::hydrateScreeningRow($row) : null;
+    }
+
+    public static function findSharedScreening(string $reportId): ?array
+    {
+        $row = self::baseScreeningQuery()
+            ->where('screenings.report_id', $reportId)
+            ->where('screenings.shared_with_ngo', 1)
             ->first();
 
         return $row ? self::hydrateScreeningRow($row) : null;
@@ -275,6 +338,8 @@ class AessDataStore
 
     public static function addScreening(array $record): array
     {
+        self::ensureScreeningShareColumns();
+
         DB::transaction(function () use ($record) {
             $childId = !empty($record['child_id']) ? (int) $record['child_id'] : null;
 
@@ -286,6 +351,8 @@ class AessDataStore
                 'risk_level' => $record['risk_level'],
                 'recommendation' => $record['recommendation'] ?? '',
                 'referred' => !empty($record['referred']) ? 1 : 0,
+                'shared_with_ngo' => !empty($record['shared_with_ngo']) ? 1 : 0,
+                'shared_at' => !empty($record['shared_with_ngo']) ? now() : null,
                 'screening_date' => $record['date'] ?? now()->format('Y-m-d'),
                 'created_at' => now(),
             ]);
@@ -320,6 +387,21 @@ class AessDataStore
         DB::table('screenings')
             ->where('report_id', $reportId)
             ->update(['referred' => 1]);
+    }
+
+    public static function markScreeningSharedWithNgo(string $reportId, int $userId): bool
+    {
+        self::ensureScreeningShareColumns();
+
+        $updated = DB::table('screenings')
+            ->where('report_id', $reportId)
+            ->where('user_id', $userId)
+            ->update([
+                'shared_with_ngo' => 1,
+                'shared_at' => now(),
+            ]);
+
+        return $updated > 0;
     }
 
     public static function deleteScreenings(array $reportIds): int

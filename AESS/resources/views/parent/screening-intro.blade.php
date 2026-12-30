@@ -40,7 +40,7 @@
                     <li>• 20 questions</li>
                     <li>• Takes 5–10 minutes</li>
                     <li>• Automatic scoring after completion</li>
-                    <li>• Results are private to your account and your NGO</li>
+                    <li>• Results stay <strong>private to you</strong> — NGO only receives them after you confirm Share</li>
                 </ul>
             </div>
             <div class="mchat-cta-col">
@@ -57,7 +57,7 @@
             <div style="overflow-x:auto;">
                 <table class="aess-table">
                     <thead>
-                        <tr><th>Report ID</th><th>Child</th><th>Date</th><th>Score</th><th>Risk Level</th><th>Action</th></tr>
+                        <tr><th>Report ID</th><th>Child</th><th>Date</th><th>Score</th><th>Risk Level</th><th>NGO Privacy</th><th>Action</th></tr>
                     </thead>
                     <tbody>
                         @foreach ($myReports as $r)
@@ -68,7 +68,19 @@
                                 <td>{{ \Carbon\Carbon::parse($r['date'])->format('d M Y') }}</td>
                                 <td>{{ $r['score'] }}/20</td>
                                 <td><span class="risk-badge {{ $lvlClass }}">{{ $r['risk_level'] }} Risk</span></td>
-                                <td><a href="{{ route('parent.reports.show', ['reportId' => $r['report_id']]) }}" style="color:#5b4ef5; font-weight:700; text-decoration:none;">View Report →</a></td>
+                                <td>
+                                    @if (!empty($r['shared_with_ngo']))
+                                        <span class="risk-badge risk-low">✅ Shared with NGO</span>
+                                    @else
+                                        <span class="risk-badge" style="background:#f1effe; color:#4b3fe0;">🔒 Private</span>
+                                    @endif
+                                </td>
+                                <td style="white-space:nowrap;">
+                                    <a href="{{ route('parent.reports.show', ['reportId' => $r['report_id']]) }}" style="color:#5b4ef5; font-weight:700; text-decoration:none; margin-right:10px;">View Report →</a>
+                                    @if (empty($r['shared_with_ngo']))
+                                        <a href="{{ route('parent.screening.result', ['reportId' => $r['report_id']]) }}" style="background:#eeecfe; color:#4b3fe0; padding:4px 9px; border-radius:7px; font-size:11.5px; font-weight:700; text-decoration:none;">🤝 Share</a>
+                                    @endif
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

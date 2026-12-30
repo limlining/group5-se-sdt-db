@@ -71,7 +71,8 @@ class ParentScreeningController extends Controller
             $ageText = $years . ' ' . ($years === 1 ? 'year old' : 'years old');
         }
 
-        $reportId = 'SCR-' . now()->format('Ymd') . '-' . str_pad((string) (count(AessDataStore::getScreenings()) + 1), 3, '0', STR_PAD_LEFT);
+        // Avoid report_id collisions even when older screenings were deleted
+        $reportId = 'SCR-' . now()->format('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
 
         AessDataStore::addScreening([
             'report_id' => $reportId,
@@ -89,6 +90,7 @@ class ParentScreeningController extends Controller
             'risk_level' => $riskLevel,
             'recommendation' => $recommendation,
             'referred' => false,
+            'shared_with_ngo' => false,
             'answers' => $cleanAnswers,
         ]);
 
@@ -109,20 +111,29 @@ class ParentScreeningController extends Controller
         ]);
     }
 
-    public function shareWithNgo(string $reportId)
+    public function shareWithNgo(Request $request, string $reportId)
     {
-        $report = AessDataStore::findScreeningForUser($reportId, (int) Auth::id());
+        $userId = (int) Auth::id();
+        $report = AessDataStore::findScreeningForUser($reportId, $userId);
         if (!$report) {
             return redirect()->route('parent.screening')
                 ->withErrors(['share' => 'Report not found or access denied.']);
         }
+
+        if (!$request->boolean('confirm_share')) {
+            return back()->withErrors(['share' => 'Please confirm that you want to share this screening result with the NGO.']);
+        }
+
+        // Explicitly record parent consent so NGO Admin can now receive and view this report
+        AessDataStore::markScreeningSharedWithNgo($reportId, $userId);
 
         $recipient = config('mail.from.address');
 
         try {
             if ($recipient) {
                 $htmlBody = "
-                    <h2>AESS M-CHAT-R Screening Report Shared</h2>
+                    <h2>AESS M-CHAT-R Screening Report Shared by Parent</h2>
+                    <p>A parent has explicitly confirmed and shared their child's M-CHAT-R screening report with the NGO Admin Panel.</p>
                     <p><strong>Report ID:</strong> " . e($report['report_id']) . "</p>
                     <p><strong>Child Name:</strong> " . e($report['child_name']) . "</p>
                     <p><strong>Parent:</strong> " . e($report['parent_name']) . " (" . e($report['parent_email']) . ")</p>
@@ -137,13 +148,10 @@ class ParentScreeningController extends Controller
                 });
             }
 
-            AessDataStore::markScreeningReferred($reportId);
-
-            return back()->with('success', 'Screening report has been shared with your NGO.');
+            return back()->with('success', 'Confirmed! Screening report ' . $report['report_id'] . ' has been shared and received by the NGO Admin team.');
         } catch (Throwable $e) {
             report($e);
-            AessDataStore::markScreeningReferred($reportId);
-            return back()->with('success', 'Screening report has been logged for NGO review.');
+            return back()->with('success', 'Confirmed! Screening report ' . $report['report_id'] . ' is now shared and visible in the NGO Admin Panel.');
         }
     }
 

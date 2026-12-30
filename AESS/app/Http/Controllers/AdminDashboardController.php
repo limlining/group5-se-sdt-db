@@ -259,7 +259,7 @@ class AdminDashboardController extends Controller
             return $redirect;
         }
 
-        $screenings = AessDataStore::getScreenings();
+        $screenings = AessDataStore::getSharedScreenings();
         $stats = $this->summarize($screenings);
         $allAppointments = AessDataStore::getTherapistAppointments();
         $scheduledAppointments = count(array_filter($allAppointments, fn ($a) => ($a['status'] ?? '') === 'Scheduled'));
@@ -290,7 +290,7 @@ class AdminDashboardController extends Controller
             $groupBy = 'risk';
         }
 
-        $allScreenings = AessDataStore::getScreenings();
+        $allScreenings = AessDataStore::getSharedScreenings();
         $filtered = $this->filterScreenings($allScreenings, $request, $reportType === 'exception');
 
         $filters = [
@@ -337,7 +337,7 @@ class AdminDashboardController extends Controller
             return $redirect;
         }
 
-        $screenings = AessDataStore::getScreenings();
+        $screenings = AessDataStore::getSharedScreenings();
 
         return view('admin.reports-charts', [
             'stats' => $this->summarize($screenings),
@@ -350,13 +350,13 @@ class AdminDashboardController extends Controller
             return $redirect;
         }
 
-        $report = AessDataStore::findScreening($reportId);
+        $report = AessDataStore::findSharedScreening($reportId);
         if (!$report) {
             return redirect()->route('admin.reports')->withErrors(['report' => 'Report not found.']);
         }
 
         $questions = AessDataStore::getQuestions();
-        $history = array_values(array_filter(AessDataStore::getScreenings(), function ($s) use ($report) {
+        $history = array_values(array_filter(AessDataStore::getSharedScreenings(), function ($s) use ($report) {
             return ($s['child_name'] ?? '') === ($report['child_name'] ?? '');
         }));
 
@@ -373,7 +373,7 @@ class AdminDashboardController extends Controller
             return $redirect;
         }
 
-        $report = AessDataStore::findScreening($reportId);
+        $report = AessDataStore::findSharedScreening($reportId);
         if (!$report) {
             return back()->withErrors(['email' => 'Report not found.']);
         }
@@ -419,7 +419,7 @@ class AdminDashboardController extends Controller
             $reportType = 'detailed';
         }
 
-        $allScreenings = AessDataStore::getScreenings();
+        $allScreenings = AessDataStore::getSharedScreenings();
         $filtered = $this->filterScreenings($allScreenings, $request, $reportType === 'exception');
 
         $risk = trim((string) $request->query('risk', ''));
@@ -492,7 +492,7 @@ class AdminDashboardController extends Controller
             ->get()
             ->groupBy('user_id');
 
-        $allScreenings = AessDataStore::getScreenings();
+        $allScreenings = AessDataStore::getSharedScreenings();
         $screeningsByUser = [];
         foreach ($allScreenings as $s) {
             $uid = (int) ($s['user_id'] ?? 0);
@@ -685,7 +685,7 @@ class AdminDashboardController extends Controller
             })
             ->all();
 
-        $screenings = AessDataStore::getScreeningsForUser($userId);
+        $screenings = AessDataStore::getSharedScreeningsForUser($userId);
         $appointments = AessDataStore::getTherapistAppointmentsForUser($userId);
 
         return view('admin.parent-detail', [
@@ -869,7 +869,7 @@ class AdminDashboardController extends Controller
             ->groupBy('user_id');
 
         $screeningsByUser = [];
-        foreach (AessDataStore::getScreenings() as $s) {
+        foreach (AessDataStore::getSharedScreenings() as $s) {
             $uid = (int) ($s['user_id'] ?? 0);
             if ($uid > 0) {
                 $screeningsByUser[$uid][] = [
@@ -1135,7 +1135,7 @@ class AdminDashboardController extends Controller
             return $redirect;
         }
 
-        $screenings = AessDataStore::getScreenings();
+        $screenings = AessDataStore::getSharedScreenings();
         $highRisk = array_values(array_filter($screenings, fn ($s) => strtolower($s['risk_level'] ?? '') === 'high'));
 
         return view('admin.high-risk', [

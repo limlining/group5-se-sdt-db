@@ -124,7 +124,7 @@
     <div class="aess-page-header no-print">
         <div>
             <h1 class="aess-page-title">Report management</h1>
-            <p class="aess-page-subtitle">Structured NGO Screening Outputs — Detailed, Exception &amp; Summary Reports (Live MySQL Data)</p>
+            <p class="aess-page-subtitle">Structured NGO Screening Outputs — Only Showing Reports Confirmed &amp; Shared by Parents</p>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button type="button" class="aess-btn aess-btn-white" onclick="document.getElementById('rmHelpPanel').classList.toggle('open')" title="Toggle Report Guide">

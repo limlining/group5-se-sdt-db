@@ -58,6 +58,8 @@ CREATE TABLE IF NOT EXISTS `screenings` (
   `risk_level` enum('Low','Moderate','High') NOT NULL,
   `recommendation` text,
   `referred` tinyint(1) NOT NULL DEFAULT 0,
+  `shared_with_ngo` tinyint(1) NOT NULL DEFAULT 0,
+  `shared_at` timestamp NULL DEFAULT NULL,
   `screening_date` date NOT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`screening_id`),

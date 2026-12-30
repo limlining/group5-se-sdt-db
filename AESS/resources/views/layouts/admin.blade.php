@@ -71,7 +71,7 @@
     @php
         $calScreenings = [];
         try {
-            foreach (\App\Services\AessDataStore::getScreenings() as $cs) {
+            foreach (\App\Services\AessDataStore::getSharedScreenings() as $cs) {
                 $d = $cs['date'] ?? '';
                 if ($d) {
                     $calScreenings[$d][] = [
