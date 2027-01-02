@@ -83,7 +83,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/reports', [AdminDashboardController::class, 'reports'])->name('reports');
     Route::get('/reports/charts', [AdminDashboardController::class, 'charts'])->name('reports.charts');
     Route::get('/reports/export', [AdminDashboardController::class, 'exportCsv'])->name('reports.export');
-<<<<<<< Updated upstream
     Route::post('/reports/bulk-delete', [AdminDashboardController::class, 'bulkDeleteReports'])->name('reports.bulk-delete');
     Route::get('/reports/{reportId}', [AdminDashboardController::class, 'showReport'])->name('reports.show');
     Route::delete('/reports/{reportId}', [AdminDashboardController::class, 'deleteReport'])->name('reports.delete');
@@ -99,10 +98,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('/appointments/{appointmentId}/status', [AdminDashboardController::class, 'updateAppointmentStatus'])->name('appointments.status');
     Route::post('/appointments/{appointmentId}/resend', [AdminDashboardController::class, 'resendAppointmentEmail'])->name('appointments.resend');
     Route::delete('/appointments/{appointmentId}', [AdminDashboardController::class, 'deleteAppointment'])->name('appointments.delete');
-=======
-    Route::get('/reports/{reportId}', [AdminDashboardController::class, 'showReport'])->name('reports.show');
-    Route::post('/reports/{reportId}/email', [AdminDashboardController::class, 'contactParent'])->name('reports.email');
->>>>>>> Stashed changes
     Route::get('/high-risk', [AdminDashboardController::class, 'highRisk'])->name('high-risk');
     Route::get('/questions', [AdminDashboardController::class, 'questions'])->name('questions');
     Route::post('/questions/{number}', [AdminDashboardController::class, 'updateQuestion'])->name('questions.update');
@@ -146,18 +141,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/parent/profile', [ParentProfileController::class, 'store'])
         ->name('parent.profile.store');
 
-<<<<<<< Updated upstream
     // Record Parent Voice (Synced with Child Communication Board)
-=======
-    // Record Parent Voice
->>>>>>> Stashed changes
     Route::get('/parent/record-voice', [RecordVoiceController::class, 'index'])
         ->name('parent.record-voice');
 
     Route::post('/parent/record-voice/upload', [RecordVoiceController::class, 'upload'])
         ->name('parent.record-voice.upload');
 
-<<<<<<< Updated upstream
     Route::delete('/parent/record-voice/delete', [RecordVoiceController::class, 'deleteCardVoice'])
         ->name('parent.record-voice.delete');
 
@@ -192,39 +182,6 @@ Route::middleware('auth')->group(function () {
     // Child Communication Assistance (AAC)
     // ======================================
 
-=======
-
-    // ======================================
-    // M-CHAT-R Screening & Own Reports (Parent only sees own user's data)
-    // ======================================
-
-    Route::get('/parent/screening', [ParentScreeningController::class, 'intro'])
-        ->name('parent.screening');
-
-    Route::get('/parent/screening/questions', [ParentScreeningController::class, 'questions'])
-        ->name('parent.screening.questions');
-
-    Route::post('/parent/screening/submit', [ParentScreeningController::class, 'submit'])
-        ->name('parent.screening.submit');
-
-    Route::get('/parent/screening/result/{reportId}', [ParentScreeningController::class, 'result'])
-        ->name('parent.screening.result');
-
-    Route::post('/parent/screening/result/{reportId}/share', [ParentScreeningController::class, 'shareWithNgo'])
-        ->name('parent.screening.share');
-
-    Route::get('/parent/reports', [ParentScreeningController::class, 'reportsIndex'])
-        ->name('parent.reports');
-
-    Route::get('/parent/reports/{reportId}', [ParentScreeningController::class, 'report'])
-        ->name('parent.reports.show');
-
-
-    // ======================================
-    // Child Communication Assistance (AAC)
-    // ======================================
-
->>>>>>> Stashed changes
     Route::get('/child/communication', [ChildCommunicationController::class, 'index'])
         ->name('child.communication');
 

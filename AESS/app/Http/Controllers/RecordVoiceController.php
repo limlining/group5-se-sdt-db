@@ -84,7 +84,6 @@ class RecordVoiceController extends Controller
         ]);
     }
 
-<<<<<<< Updated upstream
     // Upload and save parent voice/video recording (synced directly to child_card_voices)
     public function upload(Request $request)
     {
@@ -93,25 +92,6 @@ class RecordVoiceController extends Controller
             'voice_type' => ['nullable', 'in:Non-verbal,Single Word,Short Phrases'],
             'media_kind' => ['nullable', 'in:audio,video'],
             'audio' => ['required', 'file', 'max:51200'],
-=======
-    // Upload and save parent voice or video recording
-    public function upload(Request $request)
-    {
-        $request->validate([
-            'voice_type' => [
-                'required',
-                'in:Non-verbal,Single Word,Short Phrases'
-            ],
-            'media_kind' => [
-                'nullable',
-                'in:audio,video'
-            ],
-            'audio' => [
-                'required',
-                'file',
-                'max:51200',
-            ],
->>>>>>> Stashed changes
         ]);
 
         $userId = (int) Auth::id();
@@ -119,7 +99,6 @@ class RecordVoiceController extends Controller
         $mediaKind = $request->input('media_kind', 'audio');
 
         $audio = $request->file('audio');
-<<<<<<< Updated upstream
         $extension = strtolower($audio->getClientOriginalExtension() ?: 'webm');
         $allowedExt = ['webm', 'ogg', 'mp4', 'm4a', 'mp3', 'wav', 'mkv', 'mov'];
         if (!in_array($extension, $allowedExt, true)) {
@@ -131,21 +110,6 @@ class RecordVoiceController extends Controller
 
         $prefix = $mediaKind === 'video' ? 'vid-card-' : 'card-';
         $fileName = $prefix . $cardKey . '-' . Str::random(20) . '.' . $extension;
-=======
-        $mediaKind = $request->input('media_kind', 'audio');
-
-        $extension = strtolower($audio->getClientOriginalExtension() ?: 'webm');
-        $allowedExt = ['webm', 'ogg', 'mp4', 'm4a', 'mp3', 'wav', 'mkv', 'mov'];
-        if (!in_array($extension, $allowedExt, true)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unsupported recording format (' . $extension . '). Please record again.',
-            ], 422);
-        }
-
-        $prefix = $mediaKind === 'video' ? 'vid-' : 'aud-';
-        $fileName = $prefix . Str::random(28) . '.' . $extension;
->>>>>>> Stashed changes
 
         $uploadDirectory = public_path('uploads/parent-voices');
         if (!file_exists($uploadDirectory)) {
@@ -181,7 +145,6 @@ class RecordVoiceController extends Controller
 
         return response()->json([
             'success' => true,
-<<<<<<< Updated upstream
             'card_key' => $cardKey,
             'file_path' => asset($filePath),
             'media_kind' => $mediaKind,
@@ -204,13 +167,6 @@ class RecordVoiceController extends Controller
             'success' => true,
             'card_key' => $validated['card_key'],
             'message' => 'Removed custom voice. Child Mode will now use default System voice for this item.',
-=======
-            'file_path' => asset($filePath),
-            'media_kind' => $mediaKind,
-            'message' => $mediaKind === 'video'
-                ? 'Video & voice recording has been saved successfully.'
-                : 'Voice has been saved successfully.',
->>>>>>> Stashed changes
         ]);
     }
 }

@@ -6,7 +6,6 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'NGO Admin Panel | AESS')</title>
     <link rel="stylesheet" href="{{ asset('assets/aess.css') }}">
-<<<<<<< Updated upstream
     <style>
         .cal-trigger-wrap { position: relative; display: inline-flex; align-items: center; }
         .cal-trigger-btn {
@@ -104,11 +103,6 @@
             $calScreenings = [];
         }
     @endphp
-=======
-    @stack('styles')
-</head>
-<body>
->>>>>>> Stashed changes
 
     <header class="aess-topbar">
         <div style="display:flex; align-items:center; gap:14px;">
@@ -123,7 +117,6 @@
             <span class="aess-mode-label">NGO mode</span>
             <a href="{{ url('/') }}" class="aess-switch-link">Switch mode</a>
 
-<<<<<<< Updated upstream
             {{-- Pop-up Calendar Control in Top Header (no standalone Calendar page) --}}
             <div class="cal-trigger-wrap">
                 <button type="button" class="cal-trigger-btn" id="adminCalTrigger" aria-expanded="false" aria-controls="adminCalPopup" title="Open Screening Calendar">
@@ -137,8 +130,6 @@
                 </button>
             </div>
 
-=======
->>>>>>> Stashed changes
             <a href="{{ route('admin.high-risk') }}" class="aess-icon-btn" title="High Risk Alerts" aria-label="High Risk Alerts">
                 <svg viewBox="0 0 24 24">
                     <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
@@ -163,7 +154,6 @@
         </div>
     </header>
 
-<<<<<<< Updated upstream
     {{-- Top-Header Pop-up Calendar Control --}}
     <div class="cal-popup no-print" id="adminCalPopup" role="dialog" aria-label="Screening Date Calendar">
         <div class="cal-pop-head">
@@ -198,8 +188,6 @@
         </div>
     </div>
 
-=======
->>>>>>> Stashed changes
     <div class="aess-shell">
         <aside class="aess-sidebar" id="aessSidebar">
             <p class="aess-sidebar-heading">NGO WORKSPACE</p>
@@ -227,7 +215,6 @@
                     <span>Report management</span>
                 </a>
 
-<<<<<<< Updated upstream
                 <a href="{{ route('admin.parents') }}" class="aess-nav-link {{ $activeNav === 'parents' ? 'active' : '' }}">
                     <svg viewBox="0 0 24 24">
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -249,8 +236,6 @@
                     <span>Therapist appointments</span>
                 </a>
 
-=======
->>>>>>> Stashed changes
                 <a href="{{ route('admin.high-risk') }}" class="aess-nav-link {{ $activeNav === 'high-risk' ? 'active' : '' }}">
                     <svg viewBox="0 0 24 24">
                         <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
@@ -269,19 +254,6 @@
                     </svg>
                     <span>Screening questions</span>
                 </a>
-<<<<<<< Updated upstream
-=======
-
-                <a href="{{ route('admin.calendar') }}" class="aess-nav-link {{ $activeNav === 'calendar' ? 'active' : '' }}">
-                    <svg viewBox="0 0 24 24">
-                        <rect x="3" y="4" width="18" height="18" rx="2"/>
-                        <line x1="16" y1="2" x2="16" y2="6"/>
-                        <line x1="8" y1="2" x2="8" y2="6"/>
-                        <line x1="3" y1="10" x2="21" y2="10"/>
-                    </svg>
-                    <span>Calendar</span>
-                </a>
->>>>>>> Stashed changes
             </nav>
 
             <div class="aess-sidebar-footer">
@@ -314,7 +286,6 @@
                     }
                 });
             }
-<<<<<<< Updated upstream
 
             // Top-Header Pop-up Calendar Control
             const calData = @json($calScreenings);
@@ -476,8 +447,6 @@
                     togglePopup(false);
                 }
             });
-=======
->>>>>>> Stashed changes
         })();
     </script>
     @stack('scripts')

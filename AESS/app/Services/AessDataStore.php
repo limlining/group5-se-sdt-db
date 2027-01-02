@@ -39,7 +39,6 @@ class AessDataStore
     // 1. M-CHAT-R QUESTIONS (MySQL table: `screening_questions`)
     // =========================================================================
 
-<<<<<<< Updated upstream
     public static function mchatRiskAnswerForQuestion(int $questionNumber): string
     {
         // Official M-CHAT-R auto-scoring rules: Q2, Q5, Q12 are reverse-scored (YES = risk)
@@ -97,8 +96,6 @@ class AessDataStore
         ];
     }
 
-=======
->>>>>>> Stashed changes
     public static function getQuestions(): array
     {
         $rows = DB::table('screening_questions')
@@ -157,7 +154,6 @@ class AessDataStore
     // 2. SCREENINGS & ANSWERS (MySQL tables: `screenings`, `screening_answers`)
     // =========================================================================
 
-<<<<<<< Updated upstream
     private static bool $screeningShareColumnsReady = false;
 
     public static function ensureScreeningShareColumns(): void
@@ -180,8 +176,6 @@ class AessDataStore
         }
     }
 
-=======
->>>>>>> Stashed changes
     private static function hydrateScreeningRow(object $row): array
     {
         $answerRows = DB::table('screening_answers')
@@ -226,22 +220,16 @@ class AessDataStore
             'risk_level' => $row->risk_level,
             'recommendation' => $row->recommendation ?? '',
             'referred' => (bool) $row->referred,
-<<<<<<< Updated upstream
             'shared_with_ngo' => (bool) ($row->shared_with_ngo ?? false),
             'shared_at' => $row->shared_at ?? null,
-=======
->>>>>>> Stashed changes
             'answers' => $answers,
         ];
     }
 
     private static function baseScreeningQuery()
     {
-<<<<<<< Updated upstream
         self::ensureScreeningShareColumns();
 
-=======
->>>>>>> Stashed changes
         return DB::table('screenings')
             ->leftJoin('users', 'screenings.user_id', '=', 'users.user_id')
             ->leftJoin('children', 'screenings.child_id', '=', 'children.child_id')
@@ -255,11 +243,8 @@ class AessDataStore
                 'screenings.risk_level',
                 'screenings.recommendation',
                 'screenings.referred',
-<<<<<<< Updated upstream
                 'screenings.shared_with_ngo',
                 'screenings.shared_at',
-=======
->>>>>>> Stashed changes
                 'screenings.screening_date',
                 'users.full_name',
                 'users.email',
@@ -279,7 +264,6 @@ class AessDataStore
         return $rows->map(fn ($r) => self::hydrateScreeningRow($r))->all();
     }
 
-<<<<<<< Updated upstream
     public static function getSharedScreenings(): array
     {
         $rows = self::baseScreeningQuery()
@@ -290,8 +274,6 @@ class AessDataStore
         return $rows->map(fn ($r) => self::hydrateScreeningRow($r))->all();
     }
 
-=======
->>>>>>> Stashed changes
     public static function getScreeningsForUser(int $userId): array
     {
         if ($userId <= 0) {
@@ -306,7 +288,6 @@ class AessDataStore
         return $rows->map(fn ($r) => self::hydrateScreeningRow($r))->all();
     }
 
-<<<<<<< Updated upstream
     public static function getSharedScreeningsForUser(int $userId): array
     {
         if ($userId <= 0) {
@@ -322,8 +303,6 @@ class AessDataStore
         return $rows->map(fn ($r) => self::hydrateScreeningRow($r))->all();
     }
 
-=======
->>>>>>> Stashed changes
     public static function findScreening(string $reportId): ?array
     {
         $row = self::baseScreeningQuery()
@@ -333,7 +312,6 @@ class AessDataStore
         return $row ? self::hydrateScreeningRow($row) : null;
     }
 
-<<<<<<< Updated upstream
     public static function findSharedScreening(string $reportId): ?array
     {
         $row = self::baseScreeningQuery()
@@ -344,8 +322,6 @@ class AessDataStore
         return $row ? self::hydrateScreeningRow($row) : null;
     }
 
-=======
->>>>>>> Stashed changes
     public static function findScreeningForUser(string $reportId, int $userId): ?array
     {
         if ($userId <= 0) {
@@ -362,11 +338,8 @@ class AessDataStore
 
     public static function addScreening(array $record): array
     {
-<<<<<<< Updated upstream
         self::ensureScreeningShareColumns();
 
-=======
->>>>>>> Stashed changes
         DB::transaction(function () use ($record) {
             $childId = !empty($record['child_id']) ? (int) $record['child_id'] : null;
 
@@ -378,11 +351,8 @@ class AessDataStore
                 'risk_level' => $record['risk_level'],
                 'recommendation' => $record['recommendation'] ?? '',
                 'referred' => !empty($record['referred']) ? 1 : 0,
-<<<<<<< Updated upstream
                 'shared_with_ngo' => !empty($record['shared_with_ngo']) ? 1 : 0,
                 'shared_at' => !empty($record['shared_with_ngo']) ? now() : null,
-=======
->>>>>>> Stashed changes
                 'screening_date' => $record['date'] ?? now()->format('Y-m-d'),
                 'created_at' => now(),
             ]);
@@ -398,11 +368,7 @@ class AessDataStore
                     continue;
                 }
                 $ansClean = strtoupper((string) $ans) === 'YES' ? 'YES' : 'NO';
-<<<<<<< Updated upstream
                 $isRisk = ($ansClean === self::mchatRiskAnswerForQuestion((int) $q->question_number)) ? 1 : 0;
-=======
-                $isRisk = ($ansClean === strtoupper($q->risk_answer)) ? 1 : 0;
->>>>>>> Stashed changes
 
                 DB::table('screening_answers')->insert([
                     'screening_id' => $screeningId,
@@ -423,7 +389,6 @@ class AessDataStore
             ->update(['referred' => 1]);
     }
 
-<<<<<<< Updated upstream
     public static function markScreeningSharedWithNgo(string $reportId, int $userId): bool
     {
         self::ensureScreeningShareColumns();
@@ -539,10 +504,6 @@ class AessDataStore
 
     // =========================================================================
     // 4. CHILD CUSTOMIZATION (MySQL table: `child_customizations`)
-=======
-    // =========================================================================
-    // 3. CHILD CUSTOMIZATION (MySQL table: `child_customizations`)
->>>>>>> Stashed changes
     // =========================================================================
 
     public static function hasChildCustomization(int $userId): bool
@@ -701,7 +662,6 @@ class AessDataStore
     }
 
     // =========================================================================
-<<<<<<< Updated upstream
     // 6. THERAPIST APPOINTMENTS (MySQL table: `therapist_appointments`)
     // =========================================================================
 
@@ -948,9 +908,6 @@ class AessDataStore
 
     // =========================================================================
     // 7. COMMUNICATION LOG (Safe local log; avoids legacy `child` FK mismatch)
-=======
-    // 6. COMMUNICATION LOG (Safe local log; avoids legacy `child` FK mismatch)
->>>>>>> Stashed changes
     // =========================================================================
 
     public static function appendCommunicationLog(int $userId, ?int $childId, string $category, string $label): void

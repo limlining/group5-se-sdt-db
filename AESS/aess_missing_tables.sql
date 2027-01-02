@@ -58,11 +58,8 @@ CREATE TABLE IF NOT EXISTS `screenings` (
   `risk_level` enum('Low','Moderate','High') NOT NULL,
   `recommendation` text,
   `referred` tinyint(1) NOT NULL DEFAULT 0,
-<<<<<<< Updated upstream
   `shared_with_ngo` tinyint(1) NOT NULL DEFAULT 0,
   `shared_at` timestamp NULL DEFAULT NULL,
-=======
->>>>>>> Stashed changes
   `screening_date` date NOT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`screening_id`),
@@ -153,7 +150,6 @@ CREATE TABLE IF NOT EXISTS `reminders` (
   CONSTRAINT `fk_reminders_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-<<<<<<< Updated upstream
 -- ----------------------------------------------------------------------------
 -- 7. NGO Therapist Appointments (Booked by NGO Admin & synced to Parent Email)
 -- ----------------------------------------------------------------------------
@@ -188,6 +184,4 @@ CREATE TABLE IF NOT EXISTS `therapist_appointments` (
   CONSTRAINT `fk_appointments_child` FOREIGN KEY (`child_id`) REFERENCES `children` (`child_id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-=======
->>>>>>> Stashed changes
 COMMIT;

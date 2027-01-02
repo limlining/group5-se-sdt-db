@@ -31,64 +31,9 @@
 </style>
 @endpush
 
-<<<<<<< Updated upstream
 @section('content')
             <div class="aess-breadcrumb">
                 <a href="{{ route('parent.dashboard') }}">Parent Dashboard</a> <span>/</span> <span>Child Profile</span>
-=======
-    <link rel="stylesheet" href="{{ asset('assets/childprofile.css') }}">
-    <style>
-        .cp-success{background:#edf8ee;color:#286b36;padding:12px 16px;border-radius:9px;margin:14px 0;font-size:14px}
-    </style>
-</head>
-
-<body class="child-profile-page">
-
-    <!-- TOP HEADER -->
-    <header class="cp-header">
-
-        <div class="cp-brand">
-            AUTISM EARLY SCREENING<br>
-            SUPPORT SYSTEM
-        </div>
-
-        <div class="cp-header-right">
-            <span>Parent mode</span>
-            <a href="{{ url('/parent/home') }}">Switch mode</a>
-
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" title="Log out">↪</button>
-            </form>
-        </div>
-
-    </header>
-
-    <div class="cp-layout">
-
-        <!-- SIDEBAR -->
-        <aside class="cp-sidebar">
-
-            <p class="cp-sidebar-title">YOUR WORKSPACE</p>
-
-            <a href="{{ url('/parent/home') }}" class="cp-nav-link">
-                <span>⌂</span> Home
-            </a>
-
-            <a href="{{ url('/parent/child-profile') }}" class="cp-nav-link active">
-                <span>♙</span> Child Profile
-            </a>
-
-            <a href="{{ url('/parent/dashboard') }}" class="cp-nav-link">
-                <span>▤</span> Parent Dashboard
-            </a>
-
-            <div class="cp-sidebar-bottom">
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit">Log out</button>
-                </form>
->>>>>>> Stashed changes
             </div>
 
             @if (session('success'))
@@ -155,20 +100,12 @@
             </section>
 
             <h1 class="cp-page-title">
-<<<<<<< Updated upstream
                 @if (!empty($isNewMode))
                     ＋ Add a new child profile
                 @else
                     ✎ Edit {{ $child_name }}'s profile
                 @endif
-=======
-                {{ !empty($isEditing) ? "Edit your child's profile" : "Let's build your child's profile!" }}
->>>>>>> Stashed changes
             </h1>
-
-            @if (session('success'))
-                <div class="cp-message cp-success">{{ session('success') }}</div>
-            @endif
 
             @if ($errors->any())
                 <div class="cp-message cp-error">
@@ -196,21 +133,12 @@
 
                             <img
                                 id="photo-preview"
-<<<<<<< Updated upstream
                                 src="{{ !empty($existing_photo) ? asset($existing_photo) : '' }}"
                                 alt="Child photo preview"
                                 style="{{ !empty($existing_photo) ? 'display:block;' : 'display:none;' }}"
                             >
 
                             <span id="photo-placeholder" style="{{ !empty($existing_photo) ? 'display:none;' : '' }}">
-=======
-                                src="{{ !empty($photo) ? asset($photo) : '' }}"
-                                alt="Child photo preview"
-                                style="{{ !empty($photo) ? 'display:block;' : 'display:none;' }}"
-                            >
-
-                            <span id="photo-placeholder" style="{{ !empty($photo) ? 'display:none;' : '' }}">
->>>>>>> Stashed changes
                                 <span class="cp-camera">▣</span>
                                 <strong>＋ {{ !empty($existing_photo) ? 'Change photo' : 'Add a photo' }}</strong>
                             </span>
@@ -415,11 +343,7 @@
                         type="submit"
                         class="cp-start-button"
                     >
-<<<<<<< Updated upstream
                         {{ !empty($isNewMode) ? '＋ Add Child Profile' : 'Save Changes' }}
-=======
-                        {{ !empty($isEditing) ? 'Save Changes' : 'Save Profile' }}
->>>>>>> Stashed changes
                     </button>
 
                 </div>

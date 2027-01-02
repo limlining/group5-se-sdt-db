@@ -24,7 +24,6 @@
         <div class="aess-alert aess-alert-error">{{ $errors->first() }}</div>
     @endif
 
-<<<<<<< Updated upstream
     @if (!empty($child))
         <div style="background:#f3f1ff; border:1px solid #dfdcfb; border-radius:12px; padding:12px 16px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:13.5px;">
             <span>👶 <strong>Currently Screening For:</strong> {{ $child->child_name }}</span>
@@ -32,8 +31,6 @@
         </div>
     @endif
 
-=======
->>>>>>> Stashed changes
     <section class="mchat-banner">
         <h1>M-CHAT-R SCREENING<br>AUTISM SCREENING TOOL</h1>
         <div class="mchat-inner">
@@ -43,11 +40,7 @@
                     <li>• 20 questions</li>
                     <li>• Takes 5–10 minutes</li>
                     <li>• Automatic scoring after completion</li>
-<<<<<<< Updated upstream
                     <li>• Results stay <strong>private to you</strong> — NGO only receives them after you confirm Share</li>
-=======
-                    <li>• Results are private to your account and your NGO</li>
->>>>>>> Stashed changes
                 </ul>
             </div>
             <div class="mchat-cta-col">
@@ -64,11 +57,7 @@
             <div style="overflow-x:auto;">
                 <table class="aess-table">
                     <thead>
-<<<<<<< Updated upstream
                         <tr><th>Report ID</th><th>Child</th><th>Date</th><th>Score</th><th>Risk Level</th><th>NGO Privacy</th><th>Action</th></tr>
-=======
-                        <tr><th>Report ID</th><th>Child</th><th>Date</th><th>Score</th><th>Risk Level</th><th>Action</th></tr>
->>>>>>> Stashed changes
                     </thead>
                     <tbody>
                         @foreach ($myReports as $r)
@@ -79,7 +68,6 @@
                                 <td>{{ \Carbon\Carbon::parse($r['date'])->format('d M Y') }}</td>
                                 <td>{{ $r['score'] }}/20</td>
                                 <td><span class="risk-badge {{ $lvlClass }}">{{ $r['risk_level'] }} Risk</span></td>
-<<<<<<< Updated upstream
                                 <td>
                                     @if (!empty($r['shared_with_ngo']))
                                         <span class="risk-badge risk-low">✅ Shared with NGO</span>
@@ -93,9 +81,6 @@
                                         <a href="{{ route('parent.screening.result', ['reportId' => $r['report_id']]) }}" style="background:#eeecfe; color:#4b3fe0; padding:4px 9px; border-radius:7px; font-size:11.5px; font-weight:700; text-decoration:none;">🤝 Share</a>
                                     @endif
                                 </td>
-=======
-                                <td><a href="{{ route('parent.reports.show', ['reportId' => $r['report_id']]) }}" style="color:#5b4ef5; font-weight:700; text-decoration:none;">View Report →</a></td>
->>>>>>> Stashed changes
                             </tr>
                         @endforeach
                     </tbody>

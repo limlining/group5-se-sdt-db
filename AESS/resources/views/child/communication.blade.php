@@ -420,20 +420,12 @@
                 <span class="pink-dot" style="width:160px;height:160px;bottom:-40px;right:-30px;"></span>
 
                 <h2 class="ready-title">GET READY...</h2>
-<<<<<<< Updated upstream
                 <p class="ready-sub" id="readySubText">Wait 3 seconds, then say it out loud!</p>
-=======
-                <p class="ready-sub">Let's get started!</p>
->>>>>>> Stashed changes
 
                 <div class="countdown-circle" id="countdownNum">03</div>
 
                 <button type="button" class="read-aloud-btn" style="position:relative;z-index:2;background:#fdd6e2;color:#f486a8;" onclick="skipCountdown()">
-<<<<<<< Updated upstream
                     I'M READY NOW
-=======
-                    READ ALOUD
->>>>>>> Stashed changes
                 </button>
             </div>
         </section>
@@ -454,31 +446,23 @@
                 </div>
 
                 <div style="position:relative; z-index:3; text-align:center;">
-<<<<<<< Updated upstream
                     <div style="display:inline-flex; align-items:center; gap:6px; background:#fff3d6; color:#8f5b00; border:1px solid #f7dc94; border-radius:999px; padding:6px 16px; font-size:13px; font-weight:800; letter-spacing:0.4px; margin-bottom:10px;">
                         🗣️ YOUR TURN — SAY IT OUT LOUD!
                     </div>
-=======
->>>>>>> Stashed changes
                     <h2 id="reactionText" style="font-size:34px; font-weight:900; color:#7c7773; margin:0;">I FEEL HAPPY!</h2>
 
                     <div id="breathePrompt" style="display:none;">
                         <button type="button" class="breathe-btn" onclick="openBreathing()">LET'S BREATHE</button>
                     </div>
 
-<<<<<<< Updated upstream
                     <div style="margin-top:16px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
                         <button type="button" class="aess-btn aess-btn-white" onclick="replaySelectedVoice()">🔊 Hear Hint</button>
-=======
-                    <div style="margin-top:16px;">
->>>>>>> Stashed changes
                         <button type="button" class="aess-btn aess-btn-white" onclick="goHomeFromBoard()">Choose Another</button>
                     </div>
                 </div>
             </div>
         </section>
 
-<<<<<<< Updated upstream
         <!-- SCENE 6: CALM BREATHING EXERCISE (Matches SRS Figure 6.2.3.5: calm concentric circles + soft bubbles, 4s cycle) -->
         <section id="sceneBreathe" class="cm-scene">
             <div class="ready-stage" style="background:#f2f0ec; border-color:#dcebf5; overflow:hidden;">
@@ -494,15 +478,6 @@
                 <p style="font-size:20px; font-weight:800; color:#7c7874; margin:0 0 6px;">CALM DOWN</p>
                 <p id="breatheGuide" style="font-size:22px; color:#2b7ab8; font-weight:900; margin:0 0 12px;">BREATHE IN...</p>
                 <p id="breatheTimer" style="font-size:18px; font-weight:800; color:#7b9eb8; margin:0 0 18px;">12s</p>
-=======
-        <!-- SCENE 6: CALM BREATHING EXERCISE -->
-        <section id="sceneBreathe" class="cm-scene">
-            <div class="ready-stage" style="background:#edf9f0; border-color:#c6eed1;">
-                <h2 style="font-size:32px; font-weight:900; color:#2b7a4b; margin:0 0 8px;">LET'S BREATHE TOGETHER 🌿</h2>
-                <p id="breatheGuide" style="font-size:18px; color:#3d6b50; font-weight:700; margin:0;">Breathe in slowly... and breathe out...</p>
-                <div class="breathe-circle"></div>
-                <p id="breatheTimer" style="font-size:24px; font-weight:800; color:#2b7a4b; margin:0 0 18px;">12s</p>
->>>>>>> Stashed changes
                 <button type="button" class="aess-btn aess-btn-white" onclick="stopBreathing()">I feel better now</button>
             </div>
         </section>
@@ -614,10 +589,6 @@
 <script>
     const COMM_LEVEL = @json($commLevel);
     const CARD_VOICES = @json($cardVoices);
-<<<<<<< Updated upstream
-=======
-    const VOICE_BY_TYPE = @json($voiceByType);
->>>>>>> Stashed changes
     let currentAvatar = @json($customization['avatar'] ?? 'apple');
     let voiceVolume = {{ (int) ($customization['voice_volume'] ?? 80) }};
     let musicVolume = {{ (int) ($customization['music_volume'] ?? 60) }};
@@ -671,22 +642,10 @@
     }
 
     function renderAvatarSvg(avatar, mood = 'normal') {
-<<<<<<< Updated upstream
-=======
-        const colors = {
-            apple: { body: '#df7b7d', leaf: '#7b8b6d', stem: '#9f7d6e' },
-            puzzle: { body: '#73b3e8', leaf: '#ffd166', stem: '#4d88c4' },
-            pet: { body: '#e5a96b', leaf: '#c48148', stem: '#8c562c' },
-            car: { body: '#e86f68', leaf: '#77c2e8', stem: '#4b5563' },
-        };
-        const c = colors[avatar] || colors.apple;
-
->>>>>>> Stashed changes
         let mouth = '<path d="M84 134 Q110 152 136 134" stroke="#454242" stroke-width="6" fill="none" stroke-linecap="round"/>';
         if (mood === 'happy') {
             mouth = '<path d="M82 130 Q110 166 138 130 Z" fill="#f7f4f4" stroke="#454242" stroke-width="5" stroke-linejoin="round"/>';
         } else if (mood === 'angry' || mood === 'sad') {
-<<<<<<< Updated upstream
             mouth = '<path d="M86 148 Q110 128 134 148" stroke="#454242" stroke-width="6" fill="none" stroke-linecap="round"/>';
         }
 
@@ -777,28 +736,6 @@
                 <path d="M106 54 Q78 24 62 34 Q72 68 106 58 Z" fill="#7b8b6d"/>
                 <ellipse cx="110" cy="126" rx="76" ry="68" fill="#df7b7d"/>
                 ${brows}
-=======
-            mouth = '<path d="M86 146 Q110 126 134 146" stroke="#454242" stroke-width="6" fill="none" stroke-linecap="round"/>';
-        }
-
-        const glasses = mood === 'read'
-            ? `<circle cx="84" cy="108" r="24" fill="rgba(255,255,255,0.28)" stroke="#b6cde3" stroke-width="6"/>
-               <circle cx="136" cy="108" r="24" fill="rgba(255,255,255,0.28)" stroke="#b6cde3" stroke-width="6"/>
-               <line x1="108" y1="108" x2="112" y2="108" stroke="#b6cde3" stroke-width="6"/>
-               <path d="M48 186 Q80 162 110 176 Q140 162 172 186 L166 202 Q138 184 110 194 Q82 184 54 202 Z" fill="#f2f0ee" stroke="#9f7d6e" stroke-width="4"/>`
-            : '';
-
-        const topDecor = avatar === 'pet'
-            ? `<ellipse cx="64" cy="64" rx="22" ry="30" fill="${c.leaf}" transform="rotate(-22 64 64)"/>
-               <ellipse cx="156" cy="64" rx="22" ry="30" fill="${c.leaf}" transform="rotate(22 156 64)"/>`
-            : `<path d="M108 56 L114 34 L124 38 L116 58 Z" fill="${c.stem}"/>
-               <path d="M106 54 Q78 24 62 34 Q72 68 106 58 Z" fill="${c.leaf}"/>`;
-
-        return `
-            <svg viewBox="0 0 220 220" width="210" height="210" aria-label="Companion Avatar">
-                ${topDecor}
-                <ellipse cx="110" cy="126" rx="76" ry="68" fill="${c.body}"/>
->>>>>>> Stashed changes
                 <ellipse cx="84" cy="108" rx="10" ry="15" fill="#454242"/>
                 <circle cx="81" cy="102" r="3.5" fill="#ffffff"/>
                 <ellipse cx="136" cy="108" rx="10" ry="15" fill="#454242"/>
@@ -815,7 +752,6 @@
         document.querySelectorAll('.cm-av-opt').forEach(el => {
             el.classList.toggle('active', el.dataset.av === currentAvatar);
         });
-<<<<<<< Updated upstream
         // Subtle calm room-wall theme tint based on selected Favourite Item
         const wallByAvatar = {
             apple: 'linear-gradient(to bottom, #ffecec 0%, #ffecec 60%, #d5cfc4 60%, #d5cfc4 100%)',
@@ -825,8 +761,6 @@
         };
         const stage = document.querySelector('.room-stage');
         if (stage) stage.style.background = wallByAvatar[currentAvatar] || wallByAvatar.apple;
-=======
->>>>>>> Stashed changes
     }
 
     function getDisplayLabel(item) {
@@ -915,32 +849,17 @@
         setReadButtonsReady(board, true);
     }
 
-<<<<<<< Updated upstream
     // Plays sound ONLY at initial card selection:
     // - If Parent recorded a voice for THIS card -> play Parent's recorded voice
     // - If NOT recorded -> play System default TTS voice (never mix other cards' recordings)
-=======
-    // Plays sound ONLY at the initial card selection stage (prefers card's recorded parent voice -> level voice -> TTS)
->>>>>>> Stashed changes
     function playInitialCardVoice(item) {
         stopAllAudio();
 
         const cardClip = CARD_VOICES[item.key] || null;
-<<<<<<< Updated upstream
         const textToSpeak = COMM_LEVEL === 'Single Words' ? item.word : item.phrase;
 
         if (cardClip) {
             currentAudio = new Audio(cardClip);
-=======
-        const mapLevel = COMM_LEVEL === 'Single Words' ? 'Single Word' : COMM_LEVEL;
-        const levelClip = VOICE_BY_TYPE[mapLevel] || null;
-        const clipUrl = cardClip || levelClip;
-
-        const textToSpeak = COMM_LEVEL === 'Single Words' ? item.word : item.phrase;
-
-        if (clipUrl) {
-            currentAudio = new Audio(clipUrl);
->>>>>>> Stashed changes
             currentAudio.volume = Math.max(0, Math.min(1, voiceVolume / 100));
             currentAudio.play().catch(() => ttsSpeak(textToSpeak));
         } else {
@@ -984,15 +903,11 @@
         showScene('sceneReady');
         let count = 3;
         const numEl = document.getElementById('countdownNum');
-<<<<<<< Updated upstream
         const subEl = document.getElementById('readySubText');
         numEl.textContent = '03';
         if (subEl) {
             subEl.textContent = `Wait 3 seconds, then say "${COMM_LEVEL === 'Single Words' ? selectedItem.word : selectedItem.phrase}" out loud!`;
         }
-=======
-        numEl.textContent = '03';
->>>>>>> Stashed changes
 
         clearInterval(countdownTimer);
         countdownTimer = setInterval(() => {
@@ -1003,11 +918,7 @@
                 clearInterval(countdownTimer);
                 showReaction();
             }
-<<<<<<< Updated upstream
         }, 1000);
-=======
-        }, 700);
->>>>>>> Stashed changes
     }
 
     function skipCountdown() {
@@ -1015,44 +926,32 @@
         showReaction();
     }
 
-<<<<<<< Updated upstream
     function replaySelectedVoice() {
         if (!selectedItem) return;
         playInitialCardVoice(selectedItem);
     }
 
     // Child Read / Reaction screen stays SILENT after 3-second wait so child reads aloud on their own
-=======
-    // Child Read / Reaction screen stays SILENT so child reads aloud on their own
->>>>>>> Stashed changes
     function showReaction() {
         if (!selectedItem) return;
         stopAllAudio();
         updateAvatars(selectedItem.mood);
-<<<<<<< Updated upstream
         const promptText = COMM_LEVEL === 'Single Words' ? selectedItem.word.toUpperCase() + '!' : selectedItem.reaction;
         document.getElementById('reactionText').textContent = promptText;
-=======
-        document.getElementById('reactionText').textContent = selectedItem.reaction;
->>>>>>> Stashed changes
         document.getElementById('breathePrompt').style.display = selectedItem.negative ? 'block' : 'none';
         showScene('sceneReaction');
     }
 
     function openBreathing() {
         stopAllAudio();
-<<<<<<< Updated upstream
         const emotionWord = selectedItem ? selectedItem.word.toUpperCase() : 'ANGRY';
         const titleEl = document.getElementById('breatheEmotionTitle');
         if (titleEl) titleEl.textContent = 'CHILD IS FEELING ' + emotionWord + '...';
-=======
->>>>>>> Stashed changes
         showScene('sceneBreathe');
         let sec = 12;
         const tEl = document.getElementById('breatheTimer');
         const gEl = document.getElementById('breatheGuide');
         tEl.textContent = sec + 's';
-<<<<<<< Updated upstream
         gEl.textContent = 'BREATHE IN...';
         clearInterval(breatheInterval);
         breatheInterval = setInterval(() => {
@@ -1064,18 +963,6 @@
             } else {
                 tEl.textContent = sec + 's';
                 gEl.textContent = Math.floor((12 - sec) / 4) % 2 === 0 ? 'BREATHE IN...' : 'BREATHE OUT...';
-=======
-
-        clearInterval(breatheInterval);
-        breatheInterval = setInterval(() => {
-            sec--;
-            tEl.textContent = sec + 's';
-            gEl.textContent = (Math.floor(sec / 4) % 2 === 0) ? 'Breathe out gently...' : 'Breathe in slowly...';
-            if (sec <= 0) {
-                clearInterval(breatheInterval);
-                gEl.textContent = 'Great job! You are calm and ready ⭐';
-                tEl.textContent = 'Done!';
->>>>>>> Stashed changes
             }
         }, 1000);
     }

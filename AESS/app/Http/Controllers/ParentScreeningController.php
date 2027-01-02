@@ -15,7 +15,6 @@ class ParentScreeningController extends Controller
     public function intro()
     {
         $user = Auth::user();
-<<<<<<< Updated upstream
         $userId = (int) $user->user_id;
         $child = AessDataStore::getActiveChild($userId);
         $children = AessDataStore::getChildrenForUser($userId);
@@ -26,32 +25,16 @@ class ParentScreeningController extends Controller
         return view('parent.screening-intro', [
             'child' => $child,
             'children' => $children,
-=======
-        $child = DB::table('children')
-            ->where('user_id', $user->user_id)
-            ->orderByDesc('child_id')
-            ->first();
-
-        // STRICT PRIVACY: Parent ONLY sees their own screening reports (never other users)
-        $myReports = AessDataStore::getScreeningsForUser((int) $user->user_id);
-
-        return view('parent.screening-intro', [
-            'child' => $child,
->>>>>>> Stashed changes
             'myReports' => $myReports,
         ]);
     }
 
     public function questions()
     {
-<<<<<<< Updated upstream
         $child = AessDataStore::getActiveChild((int) Auth::id());
 
         return view('parent.screening-questions', [
             'child' => $child,
-=======
-        return view('parent.screening-questions', [
->>>>>>> Stashed changes
             'questions' => AessDataStore::getQuestions(),
         ]);
     }
@@ -67,7 +50,6 @@ class ParentScreeningController extends Controller
                 ->withInput();
         }
 
-<<<<<<< Updated upstream
         // Official M-CHAT-R auto-calculation strictly based on parent's YES/NO answers
         $calc = AessDataStore::calculateMchatRScore($answers, $questions);
         $score = $calc['score'];
@@ -77,37 +59,6 @@ class ParentScreeningController extends Controller
 
         $user = Auth::user();
         $child = AessDataStore::getActiveChild((int) $user->user_id);
-=======
-        $score = 0;
-        $cleanAnswers = [];
-        foreach ($questions as $q) {
-            $num = $q['number'];
-            $ans = strtoupper((string) ($answers[$num] ?? 'NO'));
-            $ans = in_array($ans, ['YES', 'NO'], true) ? $ans : 'NO';
-            $cleanAnswers[$num] = $ans;
-
-            if ($ans === strtoupper($q['risk_answer'] ?? 'NO')) {
-                $score++;
-            }
-        }
-
-        if ($score <= 2) {
-            $riskLevel = 'Low';
-            $recommendation = 'Low risk. Continue routine developmental monitoring and re-screen at the next checkup if needed.';
-        } elseif ($score <= 7) {
-            $riskLevel = 'Moderate';
-            $recommendation = 'Re-screen in 6 months. Monitor social interaction and communication, and consult a specialist for follow-up evaluation.';
-        } else {
-            $riskLevel = 'High';
-            $recommendation = 'High risk detected. Immediate diagnostic evaluation and early intervention support are strongly recommended.';
-        }
-
-        $user = Auth::user();
-        $child = DB::table('children')
-            ->where('user_id', $user->user_id)
-            ->orderByDesc('child_id')
-            ->first();
->>>>>>> Stashed changes
 
         $parentProfileJson = DB::table('parent_profiles')
             ->where('user_id', $user->user_id)
@@ -120,12 +71,8 @@ class ParentScreeningController extends Controller
             $ageText = $years . ' ' . ($years === 1 ? 'year old' : 'years old');
         }
 
-<<<<<<< Updated upstream
         // Avoid report_id collisions even when older screenings were deleted
         $reportId = 'SCR-' . now()->format('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
-=======
-        $reportId = 'SCR-' . now()->format('Ymd') . '-' . str_pad((string) (count(AessDataStore::getScreenings()) + 1), 3, '0', STR_PAD_LEFT);
->>>>>>> Stashed changes
 
         AessDataStore::addScreening([
             'report_id' => $reportId,
@@ -143,10 +90,7 @@ class ParentScreeningController extends Controller
             'risk_level' => $riskLevel,
             'recommendation' => $recommendation,
             'referred' => false,
-<<<<<<< Updated upstream
             'shared_with_ngo' => false,
-=======
->>>>>>> Stashed changes
             'answers' => $cleanAnswers,
         ]);
 
@@ -167,22 +111,15 @@ class ParentScreeningController extends Controller
         ]);
     }
 
-<<<<<<< Updated upstream
     public function shareWithNgo(Request $request, string $reportId)
     {
         $userId = (int) Auth::id();
         $report = AessDataStore::findScreeningForUser($reportId, $userId);
-=======
-    public function shareWithNgo(string $reportId)
-    {
-        $report = AessDataStore::findScreeningForUser($reportId, (int) Auth::id());
->>>>>>> Stashed changes
         if (!$report) {
             return redirect()->route('parent.screening')
                 ->withErrors(['share' => 'Report not found or access denied.']);
         }
 
-<<<<<<< Updated upstream
         if (!$request->boolean('confirm_share')) {
             return back()->withErrors(['share' => 'Please confirm that you want to share this screening result with the NGO.']);
         }
@@ -190,19 +127,13 @@ class ParentScreeningController extends Controller
         // Explicitly record parent consent so NGO Admin can now receive and view this report
         AessDataStore::markScreeningSharedWithNgo($reportId, $userId);
 
-=======
->>>>>>> Stashed changes
         $recipient = config('mail.from.address');
 
         try {
             if ($recipient) {
                 $htmlBody = "
-<<<<<<< Updated upstream
                     <h2>AESS M-CHAT-R Screening Report Shared by Parent</h2>
                     <p>A parent has explicitly confirmed and shared their child's M-CHAT-R screening report with the NGO Admin Panel.</p>
-=======
-                    <h2>AESS M-CHAT-R Screening Report Shared</h2>
->>>>>>> Stashed changes
                     <p><strong>Report ID:</strong> " . e($report['report_id']) . "</p>
                     <p><strong>Child Name:</strong> " . e($report['child_name']) . "</p>
                     <p><strong>Parent:</strong> " . e($report['parent_name']) . " (" . e($report['parent_email']) . ")</p>
@@ -217,20 +148,10 @@ class ParentScreeningController extends Controller
                 });
             }
 
-<<<<<<< Updated upstream
             return back()->with('success', 'Confirmed! Screening report ' . $report['report_id'] . ' has been shared and received by the NGO Admin team.');
         } catch (Throwable $e) {
             report($e);
             return back()->with('success', 'Confirmed! Screening report ' . $report['report_id'] . ' is now shared and visible in the NGO Admin Panel.');
-=======
-            AessDataStore::markScreeningReferred($reportId);
-
-            return back()->with('success', 'Screening report has been shared with your NGO.');
-        } catch (Throwable $e) {
-            report($e);
-            AessDataStore::markScreeningReferred($reportId);
-            return back()->with('success', 'Screening report has been logged for NGO review.');
->>>>>>> Stashed changes
         }
     }
 

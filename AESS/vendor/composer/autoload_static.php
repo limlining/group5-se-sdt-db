@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit85af81c872b00e6f79d63374ce505970
+class ComposerStaticInit2185d2f99bcd56787481d9357a5972d3
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -554,10 +554,7 @@ class ComposerStaticInit85af81c872b00e6f79d63374ce505970
 
     public static $classMap = array (
         'AllowDynamicProperties' => __DIR__ . '/..' . '/symfony/polyfill-php82/Resources/stubs/AllowDynamicProperties.php',
-<<<<<<< Updated upstream
         'App\\Http\\Controllers\\AdminDashboardController' => __DIR__ . '/../..' . '/app/Http/Controllers/AdminDashboardController.php',
-=======
->>>>>>> Stashed changes
         'App\\Http\\Controllers\\AdminLoginController' => __DIR__ . '/../..' . '/app/Http/Controllers/AdminLoginController.php',
         'App\\Http\\Controllers\\Auth\\LoginController' => __DIR__ . '/../..' . '/app/Http/Controllers/Auth/LoginController.php',
         'App\\Http\\Controllers\\ChildCommunicationController' => __DIR__ . '/../..' . '/app/Http/Controllers/ChildCommunicationController.php',
@@ -568,17 +565,11 @@ class ComposerStaticInit85af81c872b00e6f79d63374ce505970
         'App\\Http\\Controllers\\ParentHomeController' => __DIR__ . '/../..' . '/app/Http/Controllers/ParentHomeController.php',
         'App\\Http\\Controllers\\ParentNotificationController' => __DIR__ . '/../..' . '/app/Http/Controllers/ParentNotificationController.php',
         'App\\Http\\Controllers\\ParentProfileController' => __DIR__ . '/../..' . '/app/Http/Controllers/ParentProfileController.php',
-<<<<<<< Updated upstream
         'App\\Http\\Controllers\\ParentScreeningController' => __DIR__ . '/../..' . '/app/Http/Controllers/ParentScreeningController.php',
         'App\\Http\\Controllers\\RecordVoiceController' => __DIR__ . '/../..' . '/app/Http/Controllers/RecordVoiceController.php',
         'App\\Http\\Controllers\\ResetPasswordController' => __DIR__ . '/../..' . '/app/Http/Controllers/ResetPasswordController.php',
         'App\\Http\\Controllers\\SignUpController' => __DIR__ . '/../..' . '/app/Http/Controllers/SignUpController.php',
         'App\\Http\\Middleware\\PreventStaleFormCache' => __DIR__ . '/../..' . '/app/Http/Middleware/PreventStaleFormCache.php',
-=======
-        'App\\Http\\Controllers\\RecordVoiceController' => __DIR__ . '/../..' . '/app/Http/Controllers/RecordVoiceController.php',
-        'App\\Http\\Controllers\\ResetPasswordController' => __DIR__ . '/../..' . '/app/Http/Controllers/ResetPasswordController.php',
-        'App\\Http\\Controllers\\SignUpController' => __DIR__ . '/../..' . '/app/Http/Controllers/SignUpController.php',
->>>>>>> Stashed changes
         'App\\Models\\User' => __DIR__ . '/../..' . '/app/Models/User.php',
         'App\\Providers\\AppServiceProvider' => __DIR__ . '/../..' . '/app/Providers/AppServiceProvider.php',
         'App\\Services\\AessDataStore' => __DIR__ . '/../..' . '/app/Services/AessDataStore.php',
@@ -7530,9 +7521,9 @@ class ComposerStaticInit85af81c872b00e6f79d63374ce505970
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit85af81c872b00e6f79d63374ce505970::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit85af81c872b00e6f79d63374ce505970::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit85af81c872b00e6f79d63374ce505970::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit2185d2f99bcd56787481d9357a5972d3::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit2185d2f99bcd56787481d9357a5972d3::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit2185d2f99bcd56787481d9357a5972d3::$classMap;
 
         }, null, ClassLoader::class);
     }

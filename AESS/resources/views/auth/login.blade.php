@@ -56,12 +56,6 @@
 
                     <h1>Sign In</h1>
 
-                    @if (session('success'))
-                        <div class="login-success" role="status" style="background:#edf8ee;color:#286b36;padding:12px 14px;border-radius:8px;margin:14px 0;font-size:13px;line-height:1.5;">
-                            {{ session('success') }}
-                        </div>
-                    @endif
-
                     @if ($errors->any())
                         <div class="login-error">
                             {{ $errors->first() }}
